@@ -1,11 +1,11 @@
 // 시뮬레이션·테스트용 자동 플레이어(봇)
 // 실제 플레이어가 누를 수 있는 행동만 고른다. 게임 규칙은 전부 state.js(dispatch)가 판정한다.
-import { lootPreview } from '../src/game/state.js';
-import { autoPlayerAction } from '../src/game/battle.js';
+import { lootPreview } from '../js/state.js';
+import { autoPlayerAction } from '../js/battle.js';
 import { EVENTS } from '../js/events.js';
-import { STARTER_IDS } from '../src/game/data.js';
+import { STARTER_IDS } from '../js/data.js';
 import { calculatePartyPower, RANKS } from '../js/rules.js';
-import { capacityFor } from '../src/game/disposal.js';
+import { capacityFor } from '../js/rewards.js';
 
 const PREFER = ['info', 'fight', 'accept', 'go', 'help', 'send', 'report', 'ok', '243', '244', '245', 'potion'];
 

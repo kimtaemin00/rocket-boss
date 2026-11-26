@@ -1,11 +1,11 @@
 // 앱 시작 · 입력 처리 · 저장 · 화면 갱신
 // 모든 게임 상태 변경은 dispatch() (알고리즘 I) 한 곳을 통한다.
 // 순서: 입력 검증 → 결과 계산 → 상태 변경 (dispatch) → 저장 (saveGame) → 화면 갱신 (render)
-import { createNewGame, dispatch } from './game/state.js';
-import { autoPlayerAction } from './game/battle.js';
-import { randomSeed } from './game/rng.js';
-import { addRecord } from './game/ranking.js';
-import { saveGame, loadGame, clearGame, loadRanking, saveRanking } from './game/storage.js';
+import { createNewGame, dispatch } from './state.js';
+import { autoPlayerAction } from './battle.js';
+import { randomSeed } from './rng.js';
+import { addRecord } from './ranking.js';
+import { saveGame, loadGame, clearGame, loadRanking, saveRanking } from './storage.js';
 import { chrome, nav, renderTitle, renderStart, renderBase, renderLoot, renderEvent, renderReview, renderEnding, renderParty, renderRanking } from './ui/screens.js';
 import { renderBattle, animateEvents, displayOf } from './ui/battleView.js';
 import { renderDev, bindDev } from './ui/devView.js';
@@ -20,7 +20,6 @@ let saveStatus = null; // 'ok' | 'fail'
 let busy = false;
 const ui = { view: 'title', starterSel: 19, nameInput: '로켓단원', lootSel: 0, switchOpen: false, auto: false, fast: false };
 
-const loaded = loadGame();
 const titleCtx = () => {
   const l = loadGame();
   return { saveStatus: l.status, saved: l.state, problems: l.problems || [] };
@@ -157,11 +156,7 @@ document.addEventListener('input', (e) => {
   if (e.target.id === 'pname') ui.nameInput = e.target.value;
 });
 
-// 시작: 손상된 저장이면 타이틀에서 안내, 정상이면 이어하기 버튼 제공
-if (loaded.status === 'ok' && new URLSearchParams(location.search).has('continue')) {
-  state = loaded.state;
-  saveStatus = 'ok';
-  ui.view = 'game';
-}
+// 시작은 항상 타이틀 화면: 저장이 있으면 '이어하기', 손상됐으면 안내를 보여 준다.
 render();
-window.__rocket = { get state() { return state; }, get ranking() { return ranking; } }; // 브라우저 테스트·디버깅용 읽기 전용 창구
+// 브라우저 테스트용 읽기 전용 창구 (상태를 바꾸는 기능 없음)
+window.__rocket = { get state() { return state; }, get ranking() { return ranking; } };

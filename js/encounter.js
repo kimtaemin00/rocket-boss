@@ -1,4 +1,4 @@
-// 상대 편성 만들기 (GDD 23쪽 적 편성표 + src/data/encounters.json)
+// 상대 편성 만들기 (GDD 23쪽 적 편성표 + data/encounters.json)
 import { ENCOUNTERS, defaultMoves, getSpecies } from './data.js';
 import { nextRandom, pick } from './rng.js';
 

@@ -61,8 +61,3 @@ export function movesLearnedBetween(speciesId, fromLevel, toLevel) {
     .filter(([m, lv]) => lv > fromLevel && lv <= toLevel && isBattleMove(m))
     .map(([m]) => m);
 }
-
-export function spritePath(speciesId, side = 'front') {
-  const sp = getSpecies(speciesId);
-  return side === 'back' ? sp.sprite?.back : sp.sprite?.front;
-}

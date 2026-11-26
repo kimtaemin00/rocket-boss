@@ -1,9 +1,9 @@
-// B · 전투 AI 테스트 (src/game/battleAI.js)
+// B · 전투 AI 테스트 (js/battleAI.js)
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { expectedDamage, scoreMoves, bestMoveIndex, chooseMove } from '../src/game/battleAI.js';
-import { getMove } from '../src/game/data.js';
-import { createRng } from '../src/game/rng.js';
+import { expectedDamage, scoreMoves, bestMoveIndex, chooseMove } from '../js/battleAI.js';
+import { getMove } from '../js/data.js';
+import { createRng } from '../js/rng.js';
 import { moveId, rawCombatant, combatant } from './helpers.mjs';
 
 // GDD 10쪽 예시: Lv.50, 공격·방어 100, 자속 없음, 풀 타입 상대

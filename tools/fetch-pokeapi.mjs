@@ -1,6 +1,6 @@
 // 개발용 데이터 수집기 (게임 실행 중에는 사용하지 않음)
 // PokéAPI v2에서 1~251번 포켓몬, 전체 기술, 타입 상성을 받아
-// src/data/*.json 으로 정리하고, 스프라이트를 public/assets 에 내려받는다.
+// data/*.json 으로 정리하고, 스프라이트를 assets/ 에 내려받는다.
 //
 // 실행: node tools/fetch-pokeapi.mjs        (데이터 + 스프라이트)
 //       node tools/fetch-pokeapi.mjs --no-sprites
@@ -14,8 +14,8 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const API = 'https://pokeapi.co/api/v2/';
 const CACHE = path.join(ROOT, '.cache', 'pokeapi');
-const DATA = path.join(ROOT, 'src', 'data');
-const ASSETS = path.join(ROOT, 'public', 'assets');
+const DATA = path.join(ROOT, 'data');
+const ASSETS = path.join(ROOT, 'assets');
 const WITH_SPRITES = !process.argv.includes('--no-sprites');
 const TODAY = new Date().toISOString().slice(0, 10);
 
@@ -347,7 +347,7 @@ async function main() {
   fs.writeFileSync(path.join(DATA, 'moves.json'), JSON.stringify(moves));
   fs.writeFileSync(path.join(DATA, 'types.json'), JSON.stringify({ names: typeNames, chart }, null, 1));
   fs.writeFileSync(path.join(DATA, 'learnsets.json'), JSON.stringify(learnsets));
-  fs.writeFileSync(path.join(ROOT, 'public', 'assets', 'sources.json'), JSON.stringify(sources, null, 1));
+  fs.writeFileSync(path.join(ROOT, 'assets', 'sources.json'), JSON.stringify(sources, null, 1));
 
   const usableCount = Object.values(moves).filter((m) => m.usable).length;
   console.log(`완료: 포켓몬 ${species.length}종, 기술 ${Object.keys(moves).length}개(목록 count ${moveList.count}), 전투 사용 가능 ${usableCount}개, 타입 ${GAME_TYPES.length}개`);

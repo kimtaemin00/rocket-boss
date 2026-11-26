@@ -1,4 +1,4 @@
-// 출현표(src/data/encounters.json) 생성 도구
+// 출현표(data/encounters.json) 생성 도구
 // - 현장 작전: 계급별로 "기본 점수(D 알고리즘의 기본 점수)" 구간에 드는 종을 출현 후보로 둔다.
 //   PDF 23쪽 예시 종(꼬렛·아보·또가스·나옹·주뱃 / 레트라·골뱃·또가스·아보)은 해당 계급에 반드시 포함한다.
 // - 전설·환상 포켓몬은 현장에 나오지 않고 전용 사건에서만 등장한다.
@@ -11,8 +11,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const P = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/pokemon.json'), 'utf8'));
-const M = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/moves.json'), 'utf8'));
+const P = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/pokemon.json'), 'utf8'));
+const M = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/moves.json'), 'utf8'));
 
 const score = (p) => p.base.hp + 2 * p.base.atk + p.base.def + p.base.spe;
 const canBattle = (p) => p.levelUpMoves.some(([m]) => M[m].usable) || p.machineMoves.some((m) => M[m].usable);
@@ -70,6 +70,6 @@ const encounters = {
   legends: { candidates: [243, 244, 245], level: 32 },
 };
 
-fs.writeFileSync(path.join(ROOT, 'src/data/encounters.json'), JSON.stringify(encounters, null, 1));
+fs.writeFileSync(path.join(ROOT, 'data/encounters.json'), JSON.stringify(encounters, null, 1));
 for (const r of field) console.log(r.rank, 'common', r.common.length, 'rare', r.rare.length);
 console.log('전투 제외:', excluded.map((e) => e.id + e.name).join(', '));

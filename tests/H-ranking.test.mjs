@@ -1,7 +1,7 @@
-// H · 랭킹 정렬 테스트 (src/game/ranking.js)
+// H · 랭킹 정렬 테스트 (js/ranking.js)
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { compareRecords, sortRecords, addRecord, emptyRanking } from '../src/game/ranking.js';
+import { compareRecords, sortRecords, addRecord, emptyRanking } from '../js/ranking.js';
 
 const rec = (name, clearYear, legendCount, money, completionOrder) => ({ runId: name, playerName: name, clearYear, legendCount, money, completionOrder });
 

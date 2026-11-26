@@ -1,8 +1,8 @@
 // 배틀 화면 그리기와 턴 연출
 // 계산은 이미 state.js → battle.js(A)/battleAI.js(B)에서 끝났다. 여기서는 lastEvents를 순서대로 보여줄 뿐이다.
-import { getMove, getSpecies, typeMultiplier } from '../game/data.js';
-import { expectedDamage } from '../game/battleAI.js';
-import { activeOf } from '../game/battle.js';
+import { getMove, getSpecies, typeMultiplier, typeName } from '../data.js';
+import { expectedDamage } from '../battleAI.js';
+import { activeOf } from '../battle.js';
 import { esc, typeBadge, monImg, hpClass, lines, TYPE_COLORS } from './components.js';
 
 const KIND_LABEL = { field: '현장 작전', event: '사건 배틀', promotion: '승진전' };
@@ -57,7 +57,7 @@ export function renderBattle(state, ui, display) {
       const effTxt = eff === 0 ? '효과 없음' : eff >= 2 ? '효과 굉장 ×2' : eff <= 0.5 ? '효과 별로 ×0.5' : '';
       const exp = expectedDamage(myMon, foeMon, m);
       const tip = m.ignoredEffects?.length ? ` title="원작 부가효과 미적용: ${esc(m.ignoredEffects.join(', '))}"` : '';
-      return `<button class="move lockable" style="--c:${TYPE_COLORS[m.type]}" data-act="move" data-slot="${slot}"${tip}><b>${esc(m.name)}</b><small>${esc(typeBadgeText(m.type))} · 위력 ${m.power}${m.priority > 0 ? ' · 선제' : ''}${m.drain > 0 ? ' · 흡수' : m.drain < 0 ? ' · 반동' : ''}${effTxt ? ` · <b>${effTxt}</b>` : ''} · 예상 ${exp.toFixed(1)}</small></button>`;
+      return `<button class="move lockable" style="--c:${TYPE_COLORS[m.type]}" data-act="move" data-slot="${slot}"${tip}><b>${esc(m.name)}</b><small>${esc(typeName(m.type))} · 위력 ${m.power}${m.priority > 0 ? ' · 선제' : ''}${m.drain > 0 ? ' · 흡수' : m.drain < 0 ? ' · 반동' : ''}${effTxt ? ` · <b>${effTxt}</b>` : ''} · 예상 ${exp.toFixed(1)}</small></button>`;
     }).join('')}</div>`;
   }
 
@@ -66,8 +66,8 @@ export function renderBattle(state, ui, display) {
       <h2>vs ${esc(b.opponent.name)}${b.opponent.rare ? ' <span class="chip warn">희귀</span>' : ''}</h2></div><span class="chip" data-turn>턴 ${Math.min(d.turn, 300)}</span></div>
     <div class="arena" id="arena" aria-label="배틀 화면">
       <div class="hpbox enemy" data-box="enemy">${hpBox(b, 'enemy', foe, d.hp[foe.uid])}</div>
-      <img class="spr enemy pixel ${d.hp[foe.uid] <= 0 ? 'faint' : ''}" data-spr="enemy" src="${spriteSrc(foe.speciesId, 'front')}" alt="상대 ${esc(foe.name)}" onerror="this.onerror=null;this.src='public/assets/ui/placeholder.svg'">
-      <img class="spr player pixel ${d.hp[me.uid] <= 0 ? 'faint' : ''}" data-spr="player" src="${spriteSrc(me.speciesId, 'back')}" alt="내 ${esc(me.name)}" onerror="this.onerror=null;this.src='public/assets/ui/placeholder.svg'">
+      <img class="spr enemy pixel ${d.hp[foe.uid] <= 0 ? 'faint' : ''}" data-spr="enemy" src="${spriteSrc(foe.speciesId, 'front')}" alt="상대 ${esc(foe.name)}" onerror="this.onerror=null;this.src='assets/ui/placeholder.svg'">
+      <img class="spr player pixel ${d.hp[me.uid] <= 0 ? 'faint' : ''}" data-spr="player" src="${spriteSrc(me.speciesId, 'back')}" alt="내 ${esc(me.name)}" onerror="this.onerror=null;this.src='assets/ui/placeholder.svg'">
       <div class="hpbox player" data-box="player">${hpBox(b, 'player', me, d.hp[me.uid])}</div>
     </div>
     <div class="log" id="log" aria-live="polite">${logLines}</div>
@@ -85,14 +85,10 @@ export function renderBattle(state, ui, display) {
   return { html, dock };
 }
 
-function typeBadgeText(type) {
-  return typeBadge(type).replace(/<[^>]+>/g, '');
-}
-
 function spriteSrc(speciesId, side) {
   const sp = getSpecies(speciesId);
   const p = side === 'back' ? sp.sprite?.back : sp.sprite?.front;
-  return p ? `public/${p}` : 'public/assets/ui/placeholder.svg';
+  return p ? `${p}` : 'assets/ui/placeholder.svg';
 }
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));

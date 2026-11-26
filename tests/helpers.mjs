@@ -1,6 +1,6 @@
 // 테스트 공용 도우미 (실제 게임 데이터·함수를 그대로 사용)
-import { MOVES } from '../src/game/data.js';
-import { makeCombatant } from '../src/game/battle.js';
+import { MOVES } from '../js/data.js';
+import { makeCombatant } from '../js/battle.js';
 
 export function moveId(key) {
   const m = Object.values(MOVES).find((x) => x.key === key);

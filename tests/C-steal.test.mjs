@@ -1,8 +1,8 @@
-// C · 강탈 성공 확률 테스트 (src/game/steal.js)
+// C · 강탈 성공 확률 테스트 (js/rewards.js)
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { remainingHpRatio, stealProbability, rollSteal } from '../src/game/steal.js';
-import { createRng, nextRandom } from '../src/game/rng.js';
+import { remainingHpRatio, stealProbability, rollSteal } from '../js/rewards.js';
+import { createRng, nextRandom } from '../js/rng.js';
 
 const close = (a, b) => Math.abs(a - b) < 1e-9;
 

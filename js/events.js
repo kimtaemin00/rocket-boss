@@ -1,7 +1,6 @@
 // ============================================================
 // js/events.js — 알고리즘 F · 가중 랜덤 이벤트 (룰렛 휠 선택 + 예약 사건)
 // 설계: 사용자(GDD 14·15쪽, 제출 보고서 2쪽) · 진입 함수: selectEvent()
-// (2026-11-26 보고서 기준 정렬: src/game/events.js에서 이동, drawEvent → selectEvent)
 // ------------------------------------------------------------
 // 입력: 현재 게임 상태(계급·수배도·사건 진행 기록·예약 목록), 난수 상태
 // 처리: 1) 등장 가능한 예약이 있으면 가장 먼저 등록된 예약 하나를 꺼낸다.
@@ -10,10 +9,10 @@
 // 출력: { eventId, source, candidates, total, target }
 // 활동 하나당 한 번만 호출된다. 사건 속 배틀이나 보상은 F를 다시 호출하지 않는다.
 // ============================================================
-import { nextRandom } from '../src/game/rng.js';
-import { getSpecies } from '../src/game/data.js';
-import { teamFrom, patrolLevel } from '../src/game/encounter.js';
-import { levelUp, growthLines } from '../src/game/party.js';
+import { nextRandom } from './rng.js';
+import { getSpecies } from './data.js';
+import { teamFrom, patrolLevel } from './encounter.js';
+import { levelUp, growthLines } from './party.js';
 
 // ---------- 예약 큐 ----------
 

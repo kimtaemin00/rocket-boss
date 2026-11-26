@@ -1,15 +1,15 @@
 // 개발자 테스트 화면: A~I 알고리즘에 값을 넣고 실제 게임 함수의 결과를 확인한다.
-// (설명용 가짜 함수 없음 — 모두 src/game/ 의 함수를 그대로 호출)
-import { SPECIES, MOVES, getSpecies, getMove, typeName, defaultMoves } from '../game/data.js';
-import { calcStats, baseDamage, calcDamage, makeCombatant } from '../game/battle.js';
-import { scoreMoves, chooseMove } from '../game/battleAI.js';
-import { stealProbability } from '../game/steal.js';
-import { evaluatePokemon, calculatePartyPower, RANKS, meetsRequirement, checkPromotion } from '../../js/rules.js';
-import { findLowestScoreIndex, capacityFor } from '../game/disposal.js';
-import { eventCandidates, rouletteSelect } from '../../js/events.js';
-import { sortRecords, compareRecords } from '../game/ranking.js';
-import { ALLOWED_ACTIONS, createNewGame } from '../game/state.js';
-import { createRng, nextRandom } from '../game/rng.js';
+// 설명용 가짜 함수 없이 js/ 의 실제 게임 함수를 그대로 호출한다.
+import { SPECIES, MOVES, getSpecies, getMove, typeName, defaultMoves } from '../data.js';
+import { calcStats, baseDamage, calcDamage, makeCombatant } from '../battle.js';
+import { scoreMoves, chooseMove } from '../battleAI.js';
+import { stealProbability } from '../rewards.js';
+import { evaluatePokemon, calculatePartyPower, RANKS, meetsRequirement, checkPromotion } from '../rules.js';
+import { findLowestScoreIndex, capacityFor } from '../rewards.js';
+import { eventCandidates, rouletteSelect } from '../events.js';
+import { sortRecords, compareRecords } from '../ranking.js';
+import { ALLOWED_ACTIONS, createNewGame } from '../state.js';
+import { createRng, nextRandom } from '../rng.js';
 import { esc } from './components.js';
 
 const speciesOptions = (sel) => [...SPECIES.values()].map((s) => `<option value="${s.id}" ${s.id === sel ? 'selected' : ''}>#${String(s.id).padStart(3, '0')} ${esc(s.name)}</option>`).join('');
@@ -24,21 +24,21 @@ export function renderDev(state) {
   <section class="card"><p class="eyebrow">개발자 테스트 · 학교 수행평가용</p><h2>알고리즘 A~I 확인</h2>
   <p class="small muted">각 항목은 실제 게임이 호출하는 함수를 그대로 실행합니다. 자동 테스트는 <code>npm test</code>, 시뮬레이션은 <code>npm run simulate</code>.</p></section>
 
-  <details open data-dev="A"><summary>A · 턴제 배틀 피해 계산 <span class="muted small">(src/game/battle.js · 친구 담당)</span></summary>
+  <details open data-dev="A"><summary>A · 턴제 배틀 피해 계산 <span class="muted small">(js/battle.js · 친구 담당)</span></summary>
     <div class="form">${field('공격 포켓몬', sel('atk', speciesOptions(4)))}${field('레벨', num('atkLv', 24, 'min=1 max=100'))}${field('기술', sel('move', moveOptions(53)))}
     ${field('방어 포켓몬', sel('def', speciesOptions(1)))}${field('레벨', num('defLv', 24, 'min=1 max=100'))}</div><pre data-out="A"></pre></details>
 
-  <details data-dev="B"><summary>B · 전투 AI 기술 선택 <span class="muted small">(src/game/battleAI.js · 친구 담당)</span></summary>
+  <details data-dev="B"><summary>B · 전투 AI 기술 선택 <span class="muted small">(js/battleAI.js · 친구 담당)</span></summary>
     <div class="form">${field('적 포켓몬', sel('atk', speciesOptions(25)))}${field('레벨', num('atkLv', 30, 'min=1 max=100'))}${field('상대', sel('def', speciesOptions(7)))}${field('레벨', num('defLv', 30, 'min=1 max=100'))}
     ${field('AI', `<select name="ai"><option value="normal">일반(80%)</option><option value="boss">보스(100%)</option></select>`)}</div><pre data-out="B"></pre></details>
 
-  <details data-dev="C"><summary>C · 강탈 성공 확률 <span class="muted small">(src/game/steal.js · 친구 담당)</span></summary>
+  <details data-dev="C"><summary>C · 강탈 성공 확률 <span class="muted small">(js/rewards.js · 친구 담당)</span></summary>
     <div class="form">${field('아군 잔여 HP 비율 x (0~1)', num('x', 0.5, 'step=0.01 min=0 max=1'))}</div><pre data-out="C"></pre></details>
 
-  <details data-dev="D"><summary>D · 포켓몬 가치 평가 <span class="muted small">(js/rules.js · calculatePokemonPower · 사용자 담당)</span></summary>
+  <details data-dev="D"><summary>D · 포켓몬 전투력 평가 <span class="muted small">(js/rules.js · calculatePokemonPower · 사용자 담당)</span></summary>
     <div class="form">${field('포켓몬', sel('sp', speciesOptions(19)))}${field('레벨', num('lv', 10, 'min=1 max=100'))}</div><pre data-out="D"></pre></details>
 
-  <details data-dev="E"><summary>E · 판매·헌납·영입 / 최솟값 탐색 <span class="muted small">(src/game/disposal.js · 친구 담당)</span></summary>
+  <details data-dev="E"><summary>E · 판매·헌납·영입 / 최솟값 탐색 <span class="muted small">(js/rewards.js · 친구 담당)</span></summary>
     <div class="form">${field('파티 (종번호:레벨, 쉼표로 구분)', `<input name="party" value="${esc(state?.party?.length ? state.party.map((m) => `${m.speciesId}:${m.level}`).join(',') : '19:10,52:10')}" size="28">`)}
     ${field('새 후보', `<input name="cand" value="109:10" size="8">`)}${field('계급', `<select name="rank">${RANKS.slice(0, 5).map((r, i) => `<option value="${i}">${esc(r.short)} (정원 ${capacityFor(i)})</option>`).join('')}</select>`)}</div><pre data-out="E"></pre></details>
 
@@ -48,10 +48,10 @@ export function renderDev(state) {
   <details data-dev="G"><summary>G · 승진 판정 <span class="muted small">(js/rules.js · checkPromotion · 사용자 담당)</span></summary>
     <div class="form">${field('현재 계급', `<select name="rank">${RANKS.slice(0, 5).map((r, i) => `<option value="${i}">${esc(r.name)}</option>`).join('')}</select>`)}${field('파티 전투력', num('power', 99, 'min=0'))}</div><pre data-out="G"></pre></details>
 
-  <details data-dev="H"><summary>H · 랭킹 정렬 <span class="muted small">(src/game/ranking.js · 사용자 담당)</span></summary>
+  <details data-dev="H"><summary>H · 랭킹 정렬 <span class="muted small">(js/ranking.js · 사용자 담당)</span></summary>
     <div class="form">${field('기록 (연차/전설/자금 한 줄에 하나)', `<textarea name="recs" rows="4" cols="24">7 1 5000\n6 0 1000\n6 1 300\n6 0 1000</textarea>`)}</div><pre data-out="H"></pre></details>
 
-  <details data-dev="I"><summary>I · 상태 관리 <span class="muted small">(src/game/state.js · 사용자 담당)</span></summary><pre data-out="I"></pre></details>
+  <details data-dev="I"><summary>I · 상태 관리 <span class="muted small">(js/state.js · 사용자 담당)</span></summary><pre data-out="I"></pre></details>
   </div>`;
   return { html, dock: '' };
 }

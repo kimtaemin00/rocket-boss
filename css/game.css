@@ -36,10 +36,6 @@ img.pixel { image-rendering: pixelated; image-rendering: crisp-edges; }
   margin: 16px auto 0;
   padding: 0 12px 140px;
 }
-.shell {
-  background: var(--bg);
-  border-radius: 28px;
-}
 
 /* ---------- 상단 ---------- */
 .topbar {

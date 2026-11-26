@@ -1,8 +1,8 @@
 // 자동 게임 시뮬레이션
 // 실제 게임과 똑같이 state.js의 dispatch()만 호출해서 처음부터 엔딩까지 진행한다.
 // 실행: node tools/simulate.mjs [판 수=100] [시작 시드=1]
-import { createNewGame, dispatch } from '../src/game/state.js';
-import { getSpecies } from '../src/game/data.js';
+import { createNewGame, dispatch } from '../js/state.js';
+import { getSpecies } from '../js/data.js';
 import { calculatePartyPower, RANKS } from '../js/rules.js';
 import { botAction } from './bot.mjs';
 

@@ -1,13 +1,13 @@
 // 화면 공용 부품
-import { getSpecies, getMove, typeName } from '../game/data.js';
-import { RANKS, evaluatePokemon } from '../../js/rules.js';
+import { getSpecies, getMove, typeName } from '../data.js';
+import { RANKS, evaluatePokemon } from '../rules.js';
 
 export const TYPE_COLORS = {
   normal: '#9a9a7c', fire: '#ee7f30', water: '#5d8de9', electric: '#e8c11d', grass: '#6cbd46', ice: '#79cfcf',
   fighting: '#c03028', poison: '#a040a0', ground: '#d8b85e', flying: '#9b87e8', psychic: '#f25889', bug: '#99ad1f',
   rock: '#b49b39', ghost: '#705898', dragon: '#6f39f2', dark: '#705848', steel: '#a3a3c2',
 };
-const PLACEHOLDER = 'public/assets/ui/placeholder.svg';
+const PLACEHOLDER = 'assets/ui/placeholder.svg';
 
 export function esc(value) {
   return String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -23,13 +23,13 @@ export function typeBadge(type) {
 export function monImg(speciesId, side = 'front', attrs = '') {
   const sp = getSpecies(speciesId);
   const path = side === 'back' ? sp.sprite?.back : sp.sprite?.front;
-  const src = path ? `public/${path}` : PLACEHOLDER;
+  const src = path ? `${path}` : PLACEHOLDER;
   return `<img class="pixel" src="${src}" alt="${esc(sp.name)}" width="96" height="96" ${attrs} onerror="this.onerror=null;this.src='${PLACEHOLDER}'">`;
 }
 
 export function trainerImg(key, attrs = '') {
   if (!key) return '';
-  return `<img class="pixel" src="public/assets/trainers/${esc(key)}.png" alt="" ${attrs} onerror="this.remove()">`;
+  return `<img class="pixel" src="assets/trainers/${esc(key)}.png" alt="" ${attrs} onerror="this.remove()">`;
 }
 
 export function hpClass(hp, max) {

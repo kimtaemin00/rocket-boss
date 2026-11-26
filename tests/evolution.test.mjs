@@ -1,12 +1,12 @@
-// 레벨 진화 테스트 (2026-11-26 추가, 보고서 제출 후 추가 기능) — src/game/party.js
+// 레벨 진화 테스트 (보고서 제출 후 추가 기능) — js/party.js
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { levelUp, evolveIfReady } from '../src/game/party.js';
-import { getSpecies } from '../src/game/data.js';
-import { createRng } from '../src/game/rng.js';
+import { levelUp, evolveIfReady } from '../js/party.js';
+import { getSpecies } from '../js/data.js';
+import { createRng } from '../js/rng.js';
 import { calculatePokemonPower } from '../js/rules.js';
-import { createNewGame, dispatch } from '../src/game/state.js';
-import { saveGame, loadGame, memoryStorage } from '../src/game/storage.js';
+import { createNewGame, dispatch } from '../js/state.js';
+import { saveGame, loadGame, memoryStorage } from '../js/storage.js';
 
 const mon = (speciesId, level) => ({ uid: 't', speciesId, level, moves: [33] });
 

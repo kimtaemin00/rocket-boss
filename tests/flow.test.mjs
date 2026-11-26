@@ -1,10 +1,10 @@
 // 전체 흐름 테스트 (2026-11-26 추가): 실제 dispatch()만으로 게임 기능을 확인한다
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createNewGame, dispatch } from '../src/game/state.js';
-import { saveGame, loadGame, memoryStorage } from '../src/game/storage.js';
+import { createNewGame, dispatch } from '../js/state.js';
+import { saveGame, loadGame, memoryStorage } from '../js/storage.js';
 import { evaluatePokemon } from '../js/rules.js';
-import { capacityFor } from '../src/game/disposal.js';
+import { capacityFor } from '../js/rewards.js';
 import { botAction } from '../tools/bot.mjs';
 
 function playUntil(seed, pred) {

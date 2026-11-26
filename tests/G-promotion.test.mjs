@@ -1,8 +1,10 @@
-// G · 연말 승진 판정 테스트 (js/rules.js: checkPromotion · applyPromotionResult + state.js 연결)
+// G · 연말 승진 판정 테스트 (js/rules.js + state.js 연결)
+// 보고서 2쪽: checkPromotion()이 파티 전투력과 기준을 비교, applyPromotionResult()가 승패에 따라 계급 갱신
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { RANKS, meetsRequirement, checkPromotion } from '../js/rules.js';
-import { createNewGame, dispatch } from '../src/game/state.js';
+import { RANKS, meetsRequirement, checkPromotion, applyPromotionResult } from '../js/rules.js';
+import { botAction } from '../tools/bot.mjs';
+import { createNewGame, dispatch } from '../js/state.js';
 
 test('G-1 전투력 99점은 승진 불가(1점 부족), 100점은 첫 승진전 도전 가능', () => {
   assert.deepEqual(meetsRequirement(0, 99), { required: 100, eligible: false, shortfall: 1 });
@@ -81,4 +83,50 @@ test('G-6 승진전 패배 시 현재 계급 유지', () => {
   t = dispatch(t, { type: 'battleContinue' }).state;
   assert.equal(t.rank, 4);
   assert.equal(t.ended, false);
+});
+
+test('G-7 한 해 활동 4회 → 네 번째 활동의 사건까지 끝나야 연말 심사 (심사 결과 = checkPromotion)', () => {
+  let s = dispatch(createNewGame(21), { type: 'chooseStarter', speciesId: 19 }).state;
+  for (let act = 1; act <= 4; act++) {
+    assert.equal(s.screen, 'base');
+    s = dispatch(s, { type: 'train' }).state;
+    assert.equal(s.screen, 'event', '활동 뒤 사건');
+    while (s.screen !== 'base' && s.screen !== 'review') s = dispatch(s, botAction(s)).state;
+    if (act < 4) assert.equal(s.screen, 'base');
+  }
+  assert.equal(s.screen, 'review');
+  assert.deepEqual(s.review, checkPromotion(0, s.party));
+});
+
+test('G-8 applyPromotionResult: 승리 +1계급 · 패배/무승부 유지 · 비주기 승리 엔딩', () => {
+  const s = createNewGame(1);
+  assert.deepEqual(applyPromotionResult(s, 'win'), { promoted: true, from: 0, to: 1, isFinal: false });
+  assert.equal(applyPromotionResult(s, 'lose').promoted, false);
+  assert.equal(applyPromotionResult(s, 'draw').promoted, false);
+  assert.equal(s.rank, 1);
+  s.rank = 4;
+  s.year = 6;
+  assert.equal(applyPromotionResult(s, 'win').isFinal, true);
+  assert.equal(s.rank, 5);
+  assert.equal(s.ended, true);
+  assert.equal(s.clearYear, 6);
+});
+
+test('G-9 실제 비주기전 승리 → 엔딩 화면과 기록', () => {
+  const s = createNewGame(5);
+  s.party = [1, 2, 3, 4, 5, 6].map((i) => ({ uid: `m${i}`, speciesId: 20, level: 100, moves: [158] })); // Lv.100 레트라, 필살앞니
+  s.rank = 4;
+  s.year = 7;
+  s.yearActs = 4;
+  s.screen = 'review';
+  s.review = checkPromotion(4, s.party);
+  let t = dispatch(s, { type: 'promotionBattle' }).state;
+  assert.equal(t.battle.opponent.name, '비주기');
+  let guard = 0;
+  while (t.battle.phase !== 'over' && guard++ < 300) t = dispatch(t, { type: 'move', slot: 0 }).state;
+  assert.equal(t.battle.outcome, 'win');
+  assert.equal(t.rank, 5);
+  t = dispatch(t, { type: 'battleContinue' }).state;
+  assert.equal(t.screen, 'ending');
+  assert.equal(t.endingRecord.clearYear, 7);
 });

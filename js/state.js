@@ -12,12 +12,12 @@ import { STARTER_IDS, SPECIES, MOVES, getSpecies, getMove } from './data.js';
 import { createRng } from './rng.js';
 import { createMon, levelUp, growthLines } from './party.js';
 import { createBattle, submitTurn, playerHpList } from './battle.js';
-import { rollSteal } from './steal.js';
+import { rollSteal } from './rewards.js';
 import {
   previewLoot, applySell, applyDonate, applyRecruitEmpty, applyRecruitReplace, findLowestScoreIndex, capacityFor,
-} from './disposal.js';
-import { EVENTS, selectEvent, registerRetries } from '../../js/events.js';
-import { RANKS, FINAL_RANK, calculatePokemonPower, checkPromotion, applyPromotionResult } from '../../js/rules.js';
+} from './rewards.js';
+import { EVENTS, selectEvent, registerRetries } from './events.js';
+import { RANKS, FINAL_RANK, calculatePokemonPower, checkPromotion, applyPromotionResult } from './rules.js';
 import { buildFieldEncounter, teamFrom, trainerSpec } from './encounter.js';
 
 export const SCHEMA_VERSION = 1;

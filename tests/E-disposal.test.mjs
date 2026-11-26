@@ -1,8 +1,8 @@
-// E · 판매·헌납·영입 테스트 (src/game/disposal.js + state.js 연결)
+// E · 판매·헌납·영입 테스트 (js/rewards.js + state.js 연결)
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { findLowestScoreIndex, capacityFor, applySell, applyDonate, applyRecruitReplace, previewLoot } from '../src/game/disposal.js';
-import { createNewGame, dispatch } from '../src/game/state.js';
+import { findLowestScoreIndex, capacityFor, applySell, applyDonate, applyRecruitReplace, previewLoot } from '../js/rewards.js';
+import { createNewGame, dispatch } from '../js/state.js';
 import { calculatePartyPower } from '../js/rules.js';
 
 const m = (speciesId, level, uid) => ({ uid, speciesId, level, moves: [] });

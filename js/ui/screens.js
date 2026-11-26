@@ -1,12 +1,12 @@
 // 화면 그리기 (상태 → HTML). 계산은 하지 않고 game/ 모듈의 결과만 보여준다.
-import { STARTER_IDS, getSpecies, typeName } from '../game/data.js';
-import { calcStats } from '../game/battle.js';
-import { evaluatePokemon, calculatePartyPower, RANKS, checkPromotion } from '../../js/rules.js';
-import { capacityFor, findLowestScoreIndex } from '../game/disposal.js';
-import { EVENTS } from '../../js/events.js';
-import { lootPreview, ACTS_PER_YEAR } from '../game/state.js';
-import { trainerSpec } from '../game/encounter.js';
-import { sortRecords } from '../game/ranking.js';
+import { STARTER_IDS, getSpecies, typeName } from '../data.js';
+import { calcStats } from '../battle.js';
+import { evaluatePokemon, calculatePartyPower, RANKS, checkPromotion } from '../rules.js';
+import { capacityFor, findLowestScoreIndex } from '../rewards.js';
+import { EVENTS } from '../events.js';
+import { lootPreview, ACTS_PER_YEAR } from '../state.js';
+import { trainerSpec } from '../encounter.js';
+import { sortRecords } from '../ranking.js';
 import { esc, won, typeBadge, monImg, trainerImg, journey, monRow, moveLine, lines } from './components.js';
 
 const EVENT_NAMES = Object.fromEntries(Object.entries(EVENTS).map(([k, v]) => [k, v.title]));

@@ -1,9 +1,9 @@
-// I · 상태 관리 테스트 (src/game/state.js + storage.js)
+// I · 상태 관리 테스트 (js/state.js + storage.js)
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createNewGame, dispatch, ALLOWED_ACTIONS, validateSave } from '../src/game/state.js';
-import { saveGame, loadGame, memoryStorage, SAVE_KEY, RANKING_KEY } from '../src/game/storage.js';
-import { addRecord, emptyRanking } from '../src/game/ranking.js';
+import { createNewGame, dispatch, ALLOWED_ACTIONS, validateSave } from '../js/state.js';
+import { saveGame, loadGame, memoryStorage, SAVE_KEY, RANKING_KEY } from '../js/storage.js';
+import { addRecord, emptyRanking } from '../js/ranking.js';
 import { botAction } from '../tools/bot.mjs';
 
 function playUntil(seed, predicate, maxSteps = 20000) {

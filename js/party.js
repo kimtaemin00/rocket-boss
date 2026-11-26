@@ -11,12 +11,9 @@ export function createMon(state, speciesId, level) {
 }
 
 /**
- * 레벨 진화 (2026-11-26 추가, 보고서 제출 후 추가 기능)
- * 종 데이터의 evolution = { level, targets } 기준으로, 레벨이 진화 레벨 이상이면 진화한다.
- * 갈래가 여럿이면(이브이 5종 등) 게임 난수로 균등하게 하나를 고른다.
- * 레벨이 한 번에 많이 올라 두 단계를 넘으면 차례로 두 번 진화한다.
- * 기술은 그대로 유지하고, 이후 레벨업부터 진화한 종의 습득 기록을 따른다.
- * 반환: [{ from, to }]
+ * 레벨 진화 (보고서 제출 후 추가 기능): 레벨이 종 데이터의 evolution.level 이상이면 진화한다.
+ * 갈래가 여럿이면(이브이 5종 등) 게임 난수로 균등하게 하나를 고르고, 두 단계를 넘으면 차례로 진화한다.
+ * 기술은 유지한다. 반환: [{ from, to }]
  */
 export function evolveIfReady(mon, rng) {
   const evolutions = [];

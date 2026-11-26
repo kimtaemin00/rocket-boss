@@ -3,12 +3,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SPECIES, MOVES, TYPES, ENCOUNTERS, defaultMoves } from '../src/game/data.js';
+import { SPECIES, MOVES, TYPES, ENCOUNTERS, defaultMoves } from '../js/data.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const problems = [];
-const learnsets = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/learnsets.json'), 'utf8'));
-const sources = JSON.parse(fs.readFileSync(path.join(ROOT, 'public/assets/sources.json'), 'utf8'));
+const learnsets = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/learnsets.json'), 'utf8'));
+const sources = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/sources.json'), 'utf8'));
 
 // 1) 종 ID는 정확히 1~251
 const ids = [...SPECIES.keys()].sort((a, b) => a - b);
@@ -29,7 +29,7 @@ for (const sp of SPECIES.values()) {
   for (const side of ['front', 'back']) {
     const rel = sp.sprite?.[side];
     if (!rel) problems.push(`#${sp.id} ${side} 스프라이트 경로 없음`);
-    else if (!fs.existsSync(path.join(ROOT, 'public', rel))) problems.push(`#${sp.id} ${side} 파일 없음 ${rel}`);
+    else if (!fs.existsSync(path.join(ROOT, rel))) problems.push(`#${sp.id} ${side} 파일 없음 ${rel}`);
   }
   spriteSets[sp.sprite?.set] = (spriteSets[sp.sprite?.set] || 0) + 1;
 }

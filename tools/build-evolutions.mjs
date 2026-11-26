@@ -1,5 +1,5 @@
 // 진화 데이터 생성 도구 (2026-11-26 추가, 보고서 제출 후 추가 기능)
-// PokéAPI evolution-chain을 읽어 src/data/pokemon.json 각 종에 evolution = { level, targets, kind } 를 붙인다.
+// PokéAPI evolution-chain을 읽어 data/pokemon.json 각 종에 evolution = { level, targets, kind } 를 붙인다.
 //
 // 이번 게임의 진화 규칙: 모든 진화를 "레벨 진화"로 통일한다.
 //   1) 원작이 레벨 진화면 원작 레벨 (배루키처럼 레벨 + 다른 조건이면 그 레벨)
@@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CACHE = path.join(ROOT, '.cache', 'pokeapi');
-const DATA = path.join(ROOT, 'src', 'data', 'pokemon.json');
+const DATA = path.join(ROOT, 'data', 'pokemon.json');
 export const CONVERTED_LEVEL = { baby: 15, first: 30, second: 36 };
 
 const idFromUrl = (u) => Number(u.split('/').filter(Boolean).pop());

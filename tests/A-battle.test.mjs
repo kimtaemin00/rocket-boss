@@ -1,9 +1,9 @@
-// A · 턴제 배틀 테스트 (src/game/battle.js)
+// A · 턴제 배틀 테스트 (js/battle.js)
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { calcStats, baseDamage, calcDamage, createBattle, submitTurn, MAX_TURNS, activeOf } from '../src/game/battle.js';
-import { getSpecies } from '../src/game/data.js';
-import { createRng } from '../src/game/rng.js';
+import { calcStats, baseDamage, calcDamage, createBattle, submitTurn, MAX_TURNS, activeOf } from '../js/battle.js';
+import { getSpecies } from '../js/data.js';
+import { createRng } from '../js/rng.js';
 import { mon, moveId, rawCombatant } from './helpers.mjs';
 
 test('A-1 실능력치: Lv.10 꼬렛 = HP 26 / 공격 16 / 방어 12 / 스피드 19 (GDD 7쪽)', () => {
