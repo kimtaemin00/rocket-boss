@@ -1,0 +1,449 @@
+// ============================================================
+// 알고리즘 I · 게임 상태 관리 (상태 전이)  (담당: 사용자 설계 / GDD 17·21쪽)
+// ------------------------------------------------------------
+// 입력: 현재 상태, 사용자 행동 { type, ...값 }
+// 처리: ① 입력값 검증(현재 화면에서 허용된 행동인가, 값이 올바른가)
+//       ② 결과 계산(A~H 호출) ③ 상태 변경(복사본에만) → 호출한 쪽이 ④ 저장 ⑤ 화면 갱신
+// 출력: { ok, state, error }
+// 원본 state는 절대 고치지 않는다. 검증에 실패하면 원본(난수 상태 포함)이 그대로 남는다.
+// 그래서 같은 버튼을 여러 번 누르거나 새로고침해도 보상이 두 번 지급되지 않는다.
+// ============================================================
+import { STARTER_IDS, SPECIES, MOVES, getSpecies, getMove } from './data.js';
+import { createRng } from './rng.js';
+import { createMon, levelUp } from './party.js';
+import { createBattle, submitTurn, playerHpList } from './battle.js';
+import { rollSteal } from './steal.js';
+import { evaluate } from './value.js';
+import {
+  previewLoot, applySell, applyDonate, applyRecruitEmpty, applyRecruitReplace, findLowestScoreIndex, capacityFor,
+} from './disposal.js';
+import { EVENTS, drawEvent, registerRetries } from './events.js';
+import { RANKS, FINAL_RANK, reviewPromotion } from './promotion.js';
+import { buildFieldEncounter, teamFrom, trainerSpec } from './encounter.js';
+
+export const SCHEMA_VERSION = 1;
+export const CATALOG_VERSION = `species${SPECIES.size}-moves${Object.keys(MOVES).length}`;
+export const ACTS_PER_YEAR = 4;
+export const START_MONEY = 300;
+export const START_LEVEL = 8;
+export const FIELD_WIN_MONEY = 100;
+export const FIELD_WIN_WANTED = 8;
+
+/** 화면 상태별로 허용되는 행동 (그 밖의 행동은 모두 거부) */
+export const ALLOWED_ACTIONS = {
+  start: ['chooseStarter'],
+  base: ['field', 'train'],
+  battle: ['move', 'switch', 'battleContinue'],
+  switch: ['forceSwitch'],
+  loot: ['lootDecide', 'lootReplace', 'legendRelease'],
+  event: ['eventChoice', 'eventContinue'],
+  review: ['promotionBattle', 'nextYear'],
+  ending: [],
+};
+// 'ranking'(명예의 전당)은 현재 판의 상태를 바꾸지 않는 보기 화면이라 UI에서만 전환한다.
+
+export class GameError extends Error {}
+const fail = (msg) => { throw new GameError(msg); };
+
+export function createNewGame(seed, playerName = '로켓단원') {
+  return {
+    schemaVersion: SCHEMA_VERSION,
+    catalogVersion: CATALOG_VERSION,
+    runId: `run-${seed.toString(36)}-${Date.now().toString(36)}`,
+    seed,
+    rng: createRng(seed),
+    screen: 'start',
+    playerName,
+    age: 10,
+    year: 1,
+    rank: 0,
+    money: START_MONEY,
+    fame: 0,
+    wanted: 0,
+    donations: 0,
+    actNo: 0,
+    yearActs: 0,
+    party: [],
+    nextUid: 1,
+    items: { potion: 0 },
+    flags: {
+      ash: 'none',
+      handsome: 'none',
+      silph: { status: 'locked', retryYear: null },
+      red: { status: 'locked', retryYear: null },
+      legend: { status: 'none', target: null },
+      redMedal: false,
+    },
+    reservations: [],
+    nextReservationOrder: 1,
+    completedEvents: [],
+    battle: null,
+    loot: null,
+    event: null,
+    review: null,
+    promotionTriedYear: 0,
+    lastActivity: null,
+    notice: null,
+    ended: false,
+    clearYear: null,
+    endingRecord: null,
+    stats: { fieldWins: 0, fieldLosses: 0, steals: 0, stealTries: 0, promotionLosses: 0, events: {} },
+  };
+}
+
+// ---------------- 행동 처리기 ----------------
+
+const HANDLERS = {
+  chooseStarter(d, { speciesId, playerName }) {
+    if (!STARTER_IDS.includes(Number(speciesId))) fail('스타터 후보가 아니다');
+    if (playerName != null) {
+      const name = String(playerName).trim().slice(0, 12);
+      if (name) d.playerName = name;
+    }
+    d.party = [createMon(d, Number(speciesId), START_LEVEL)];
+    d.screen = 'base';
+    d.notice = `${getSpecies(speciesId).name}와(과) 함께 로켓단에 입단했다! 1년 차 D급 조무래기.`;
+  },
+
+  field(d) {
+    startActivity(d);
+    const enc = buildFieldEncounter(d.actNo, d.rank, d.rng);
+    d.lastActivity = { type: 'field', title: `현장 작전 (${enc.trainerClass})`, lines: [] };
+    d.battle = createBattle(d.party, enc.team, {
+      kind: 'field', aiType: 'normal', title: `현장 작전 ${d.yearActs}/${ACTS_PER_YEAR}`,
+      opponent: { name: enc.trainerClass, sprite: null, rare: enc.rare },
+    });
+    if (enc.rare) d.battle.log.unshift('희귀한 포켓몬을 데리고 있다!');
+    d.screen = 'battle';
+  },
+
+  train(d) {
+    startActivity(d);
+    const lines = ['합동 훈련: 파티 전원 레벨 +2'];
+    for (const mon of d.party) {
+      const before = evaluate(mon.speciesId, mon.level).power;
+      const learned = levelUp(mon, 2);
+      lines.push(`${getSpecies(mon.speciesId).name} Lv.${mon.level} (전투력 ${before} → ${evaluate(mon.speciesId, mon.level).power})`);
+      for (const m of learned) lines.push(`  새 기술 ${m}을(를) 배웠다!`);
+    }
+    d.lastActivity = { type: 'train', title: '합동 훈련', lines };
+    startEvent(d);
+  },
+
+  move(d, { slot }) {
+    if (d.battle.phase !== 'choose') fail('지금은 기술을 고를 수 없다');
+    runTurn(d, { type: 'move', slot });
+  },
+
+  switch(d, { index }) {
+    if (d.battle.phase !== 'choose') fail('지금은 교체할 수 없다');
+    runTurn(d, { type: 'switch', index });
+  },
+
+  forceSwitch(d, { index }) {
+    if (d.battle.phase !== 'forceSwitch') fail('강제 교체 상황이 아니다');
+    runTurn(d, { type: 'switch', index });
+  },
+
+  battleContinue(d) {
+    const b = d.battle;
+    if (!b || b.phase !== 'over') fail('배틀이 아직 끝나지 않았다');
+    if (b.kind === 'field') {
+      d.battle = null;
+      if (d.loot && !d.loot.resolved) { d.screen = 'loot'; return; }
+      startEvent(d);
+      return;
+    }
+    if (b.kind === 'event') {
+      const res = b.result.eventRes;
+      d.battle = null;
+      if (res.stage === 'break') { d.event.result = null; d.screen = 'event'; return; }
+      if (res.legendCapture) {
+        const target = d.flags.legend.target;
+        d.loot = { mode: 'legend', candidates: [{ speciesId: target, level: 32 }], resolved: false, pendingReplace: null, steal: null };
+        d.screen = 'loot';
+        return;
+      }
+      d.event.result = { lines: res.lines };
+      d.screen = 'event';
+      return;
+    }
+    if (b.kind === 'promotion') {
+      d.battle = null;
+      if (d.ended) { d.screen = 'ending'; return; }
+      startNewYear(d, b.result.lines.join(' '));
+    }
+  },
+
+  lootDecide(d, { index, action }) {
+    const loot = d.loot;
+    if (!loot || loot.resolved) fail('이미 처리한 전리품');
+    if (loot.pendingReplace) fail('교체 여부를 먼저 정해야 한다');
+    const cand = loot.candidates[index];
+    if (!cand) fail('없는 후보');
+    const allowed = loot.mode === 'legend' ? ['recruit'] : ['sell', 'donate', 'recruit'];
+    if (!allowed.includes(action)) fail('허용되지 않는 처리 방법');
+    const name = getSpecies(cand.speciesId).name;
+    if (action === 'sell') {
+      const r = applySell(d, cand);
+      return finishLoot(d, [`${name} Lv.${cand.level}을(를) 팔았다. +${r.money}원`]);
+    }
+    if (action === 'donate') {
+      const r = applyDonate(d, cand);
+      const lines = [`${name} Lv.${cand.level}을(를) 본부에 헌납했다. +${r.money}원, 공적 +${r.fame} (헌납 ${d.donations}회)`];
+      if (d.donations === 3) lines.push(d.rank >= 2 ? '헌납 3회 달성 · 실프 작전 연락 대기' : '헌납 3회 달성 · B급 조장이 되면 실프 작전이 열린다');
+      return finishLoot(d, lines);
+    }
+    // 영입: 정원이 차 있으면 최솟값 탐색으로 교체 후보를 찾고 승인을 기다린다
+    if (d.party.length >= capacityFor(d.rank)) {
+      loot.pendingReplace = { index, replaceIndex: findLowestScoreIndex(d.party) };
+      return;
+    }
+    const r = applyRecruitEmpty(d, createMon(d, cand.speciesId, cand.level));
+    return finishLoot(d, [`${name} Lv.${cand.level}을(를) 영입했다! 파티 전투력 ${r.power}`], 'recruited');
+  },
+
+  lootReplace(d, { approve }) {
+    const loot = d.loot;
+    if (!loot || loot.resolved || !loot.pendingReplace) fail('교체 대기 중인 후보가 없다');
+    const { index, replaceIndex } = loot.pendingReplace;
+    if (!approve) { loot.pendingReplace = null; return; } // 거절: 파티·돈 모두 그대로
+    const cand = loot.candidates[index];
+    const r = applyRecruitReplace(d, createMon(d, cand.speciesId, cand.level), replaceIndex);
+    return finishLoot(d, [
+      `${getSpecies(r.released.speciesId).name} Lv.${r.released.level}을(를) 방출하고 ${getSpecies(cand.speciesId).name}을(를) 영입했다.`,
+      `환급 +${r.refund}원 · 파티 전투력 ${r.power}`,
+    ], 'recruited');
+  },
+
+  legendRelease(d) {
+    if (!d.loot || d.loot.mode !== 'legend' || d.loot.resolved) fail('보내 줄 전설이 없다');
+    if (d.loot.pendingReplace) fail('교체 여부를 먼저 정해야 한다');
+    return finishLoot(d, [`${getSpecies(d.flags.legend.target).name}을(를) 보내 주었다. 다시 만날 수 있을지도 모른다.`], 'released');
+  },
+
+  eventChoice(d, { choiceId }) {
+    const ev = d.event;
+    if (!ev || ev.result) fail('선택할 사건이 없다');
+    const def = EVENTS[ev.id];
+    const choice = def.choices(d, ev).find((c) => c.id === choiceId);
+    if (!choice) fail('없는 선택지');
+    if (choice.cost && d.money < choice.cost) fail(`돈이 ${choice.cost - d.money}원 부족하다`);
+    const res = def.choose(d, ev, choiceId, d.rng);
+    ev.notice = null;
+    if (res.battle) {
+      const t = res.battle.trainerKey ? trainerSpec(res.battle.trainerKey) : null;
+      const team = res.battle.team ?? teamFrom(t.team);
+      d.battle = createBattle(d.party, team, {
+        kind: 'event', eventId: ev.id, aiType: res.battle.aiType ?? t?.ai ?? 'normal', title: def.title,
+        opponent: { name: t?.name ?? res.battle.opponentName, sprite: t?.sprite ?? null },
+        hpOverride: res.battle.hpOverride,
+      });
+      d.screen = 'battle';
+      return;
+    }
+    if (res.stay) { ev.notice = res.lines; return; }
+    ev.result = { lines: res.lines };
+  },
+
+  eventContinue(d) {
+    const ev = d.event;
+    if (!ev || !ev.result) fail('사건이 아직 끝나지 않았다');
+    d.completedEvents.push({ id: ev.id, actNo: d.actNo, year: d.year });
+    d.event = null;
+    finishActivity(d);
+  },
+
+  promotionBattle(d) {
+    const rv = d.review;
+    if (!rv || !rv.eligible) fail(`승진 기준에 ${rv?.shortfall ?? '?'}점 부족하다`);
+    if (d.promotionTriedYear === d.year) fail('승진전은 한 해에 한 번뿐이다');
+    d.promotionTriedYear = d.year;
+    const t = trainerSpec(rv.trainerKey);
+    d.battle = createBattle(d.party, teamFrom(t.team), {
+      kind: 'promotion', aiType: t.ai, title: `승진 심사 · ${RANKS[d.rank].short} → ${RANKS[d.rank + 1].short}`,
+      opponent: { name: t.name, sprite: t.sprite },
+    });
+    d.screen = 'battle';
+  },
+
+  nextYear(d) {
+    const rv = d.review;
+    startNewYear(d, rv?.eligible ? '승진전에 도전하지 않고 다음 해로 넘어갔다.' : `기준까지 ${rv?.shortfall ?? 0}점 부족했다. 계급 유지.`);
+  },
+};
+
+// ---------------- 내부 흐름 ----------------
+
+function startActivity(d) {
+  if (d.yearActs >= ACTS_PER_YEAR) fail('올해 활동을 모두 썼다');
+  if (d.party.length === 0) fail('파티가 비어 있다');
+  d.actNo += 1;
+  d.yearActs += 1;
+  d.notice = null;
+}
+
+function runTurn(d, action) {
+  const res = submitTurn(d.battle, action, d.rng);
+  if (!res.ok) fail(res.error);
+  if (d.battle.phase === 'forceSwitch') d.screen = 'switch';
+  else d.screen = 'battle';
+  if (d.battle.phase === 'over') onBattleOver(d);
+}
+
+/** 배틀 종료 결과를 즉시 계산해 저장한다 (새로고침해도 다시 추첨되지 않음) */
+function onBattleOver(d) {
+  const b = d.battle;
+  const outcome = b.outcome;
+  b.result = { lines: [] };
+  if (b.kind === 'field') {
+    if (outcome === 'win') {
+      d.stats.fieldWins += 1;
+      // C: 승리 순간의 HP로 먼저 계산 → 그 뒤 레벨·보상
+      const steal = rollSteal(playerHpList(b), d.rng);
+      d.stats.stealTries += 1;
+      if (steal.success) d.stats.steals += 1;
+      b.result.steal = steal;
+      d.money += FIELD_WIN_MONEY;
+      d.wanted = Math.min(100, d.wanted + FIELD_WIN_WANTED);
+      const lines = [`승리 보상 +${FIELD_WIN_MONEY}원 · 수배도 +${FIELD_WIN_WANTED}`];
+      for (const mon of d.party) {
+        const learned = levelUp(mon, 1);
+        lines.push(`${getSpecies(mon.speciesId).name} Lv.${mon.level}`);
+        for (const m of learned) lines.push(`  새 기술 ${m}을(를) 배웠다!`);
+      }
+      lines.push(`아군 잔여 HP ${(steal.x * 100).toFixed(1)}% · 강탈 확률 ${(steal.p * 100).toFixed(2)}% · 난수 ${steal.r.toFixed(3)} → ${steal.success ? '강탈 성공!' : '강탈 실패'}`);
+      b.result.lines = lines;
+      d.lastActivity.lines.push(...lines);
+      d.loot = steal.success
+        ? { mode: 'field', candidates: b.enemy.team.map((c) => ({ speciesId: c.speciesId, level: c.level })), resolved: false, pendingReplace: null, steal }
+        : null;
+    } else {
+      d.stats.fieldLosses += 1;
+      b.result.lines = [outcome === 'lose' ? '현장 작전 실패. 보상이 없다.' : '무승부. 보상이 없다.'];
+      d.lastActivity.lines.push(...b.result.lines);
+      d.loot = null;
+    }
+    return;
+  }
+  if (b.kind === 'event') {
+    const res = EVENTS[b.eventId].afterBattle(d, d.event, outcome, b);
+    b.result.eventRes = res;
+    b.result.lines = res.lines ?? (res.stage === 'break' ? ['1차전 승리! 남은 HP를 그대로 이어 간다.'] : ['승리! 전설의 포켓몬을 영입할 기회다.']);
+    return;
+  }
+  if (b.kind === 'promotion') {
+    if (outcome === 'win') {
+      const from = RANKS[d.rank].name;
+      d.rank += 1;
+      b.result.lines = [`승진전 승리! ${from} → ${RANKS[d.rank].name}`, `파티 정원 ${capacityFor(d.rank)}마리`];
+      if (d.rank === FINAL_RANK) {
+        d.ended = true;
+        d.clearYear = d.year;
+        d.endingRecord = buildRecord(d);
+        b.result.lines = ['비주기를 쓰러뜨렸다! 로켓단 총수에 취임했다!'];
+      }
+    } else {
+      d.stats.promotionLosses += 1;
+      b.result.lines = [`승진전 ${outcome === 'lose' ? '패배' : '무승부'}. ${RANKS[d.rank].name} 유지.`];
+    }
+  }
+}
+
+function finishLoot(d, lines, how) {
+  const loot = d.loot;
+  loot.resolved = true;
+  if (loot.mode === 'legend') {
+    d.flags.legend.status = how === 'recruited' ? 'caught' : 'missed';
+    d.loot = null;
+    d.event.result = { lines };
+    d.screen = 'event';
+    return;
+  }
+  d.lastActivity.lines.push(...lines);
+  d.loot = null;
+  startEvent(d);
+}
+
+function startEvent(d) {
+  const draw = drawEvent(d, d.rng);
+  d.event = { id: draw.eventId, source: draw.source, stage: 'choice', data: {}, result: null, notice: null, draw };
+  d.stats.events[draw.eventId] = (d.stats.events[draw.eventId] || 0) + 1;
+  d.screen = 'event';
+}
+
+function finishActivity(d) {
+  if (d.yearActs >= ACTS_PER_YEAR) {
+    d.review = reviewPromotion(d.rank, d.party);
+    d.screen = 'review';
+  } else {
+    d.screen = 'base';
+  }
+}
+
+function startNewYear(d, message) {
+  d.year += 1;
+  d.age += 1;
+  d.yearActs = 0;
+  d.review = null;
+  d.lastActivity = null;
+  registerRetries(d);
+  d.notice = `${message} ${d.year}년 차 시작 (${d.age}세)`;
+  d.screen = 'base';
+}
+
+function buildRecord(d) {
+  const party = d.party.map((m) => ({ speciesId: m.speciesId, name: getSpecies(m.speciesId).name, level: m.level }));
+  return {
+    runId: d.runId,
+    playerName: d.playerName,
+    clearYear: d.year,
+    rankName: RANKS[FINAL_RANK].name,
+    money: d.money,
+    party,
+    legendCount: d.party.filter((m) => getSpecies(m.speciesId).isLegendary).length,
+    redMedal: d.flags.redMedal,
+    clearedAt: new Date().toISOString().slice(0, 10),
+  };
+}
+
+// ---------------- 공개 함수 ----------------
+
+/** 상태 전이의 유일한 입구 */
+export function dispatch(state, action) {
+  const allowed = ALLOWED_ACTIONS[state.screen] || [];
+  if (!action || !allowed.includes(action.type)) {
+    return { ok: false, state, error: `지금 화면(${state.screen})에서는 '${action?.type}' 행동을 할 수 없다` };
+  }
+  const draft = structuredClone(state);
+  try {
+    HANDLERS[action.type](draft, action);
+  } catch (e) {
+    if (e instanceof GameError) return { ok: false, state, error: e.message };
+    throw e;
+  }
+  return { ok: true, state: draft, error: null };
+}
+
+/** 화면 표시용 전리품 미리보기 */
+export function lootPreview(state, index) {
+  const cand = state.loot?.candidates[index];
+  return cand ? previewLoot(state, cand) : null;
+}
+
+/** 저장본 검사: 구조와 종·기술 참조가 올바른지 */
+export function validateSave(obj) {
+  const problems = [];
+  if (!obj || typeof obj !== 'object') return ['저장 데이터가 객체가 아니다'];
+  if (obj.schemaVersion !== SCHEMA_VERSION) problems.push(`저장 버전 ${obj.schemaVersion} ≠ ${SCHEMA_VERSION}`);
+  if (!ALLOWED_ACTIONS[obj.screen]) problems.push(`알 수 없는 화면 ${obj.screen}`);
+  if (!Array.isArray(obj.party)) problems.push('파티 없음');
+  else {
+    for (const m of obj.party) {
+      if (!SPECIES.has(m.speciesId)) problems.push(`없는 종 ${m.speciesId}`);
+      for (const mv of m.moves || []) if (!getMove(mv)) problems.push(`없는 기술 ${mv}`);
+    }
+  }
+  if (typeof obj.money !== 'number' || !obj.rng) problems.push('필수 값 누락');
+  return problems;
+}

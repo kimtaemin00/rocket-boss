@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- 자체 제작 아이콘 -->
+  <rect width="64" height="64" rx="14" fill="#191f28"/>
+  <text x="32" y="45" font-family="Arial Black, Arial, sans-serif" font-size="38" font-weight="900" text-anchor="middle" fill="#e0383e">R</text>
+</svg>

@@ -1,0 +1,3339 @@
+{
+ "generatedAt": "2026-11-24",
+ "note": "포켓몬·트레이너 이미지의 저작권은 Nintendo / Creatures Inc. / GAME FREAK inc.에 있다. PokeAPI/sprites 저장소와 Pokémon Showdown은 이미지를 모아 제공할 뿐 재배포 권한을 부여하지 않는다. 이 프로젝트는 학교 수행평가용 비상업 로컬 시연에서만 사용하며, 외부 배포 가능 여부는 확인되지 않았다.",
+ "pokemon": [
+  {
+   "id": 1,
+   "name": "이상해씨",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/1.png",
+    "local": "assets/pokemon/1/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/1.png",
+    "local": "assets/pokemon/1/back.png"
+   }
+  },
+  {
+   "id": 2,
+   "name": "이상해풀",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/2.png",
+    "local": "assets/pokemon/2/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/2.png",
+    "local": "assets/pokemon/2/back.png"
+   }
+  },
+  {
+   "id": 3,
+   "name": "이상해꽃",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/3.png",
+    "local": "assets/pokemon/3/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/3.png",
+    "local": "assets/pokemon/3/back.png"
+   }
+  },
+  {
+   "id": 4,
+   "name": "파이리",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/4.png",
+    "local": "assets/pokemon/4/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/4.png",
+    "local": "assets/pokemon/4/back.png"
+   }
+  },
+  {
+   "id": 5,
+   "name": "리자드",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/5.png",
+    "local": "assets/pokemon/5/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/5.png",
+    "local": "assets/pokemon/5/back.png"
+   }
+  },
+  {
+   "id": 6,
+   "name": "리자몽",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/6.png",
+    "local": "assets/pokemon/6/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/6.png",
+    "local": "assets/pokemon/6/back.png"
+   }
+  },
+  {
+   "id": 7,
+   "name": "꼬부기",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/7.png",
+    "local": "assets/pokemon/7/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/7.png",
+    "local": "assets/pokemon/7/back.png"
+   }
+  },
+  {
+   "id": 8,
+   "name": "어니부기",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/8.png",
+    "local": "assets/pokemon/8/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/8.png",
+    "local": "assets/pokemon/8/back.png"
+   }
+  },
+  {
+   "id": 9,
+   "name": "거북왕",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/9.png",
+    "local": "assets/pokemon/9/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/9.png",
+    "local": "assets/pokemon/9/back.png"
+   }
+  },
+  {
+   "id": 10,
+   "name": "캐터피",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/10.png",
+    "local": "assets/pokemon/10/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/10.png",
+    "local": "assets/pokemon/10/back.png"
+   }
+  },
+  {
+   "id": 11,
+   "name": "단데기",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/11.png",
+    "local": "assets/pokemon/11/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/11.png",
+    "local": "assets/pokemon/11/back.png"
+   }
+  },
+  {
+   "id": 12,
+   "name": "버터플",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/12.png",
+    "local": "assets/pokemon/12/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/12.png",
+    "local": "assets/pokemon/12/back.png"
+   }
+  },
+  {
+   "id": 13,
+   "name": "뿔충이",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/13.png",
+    "local": "assets/pokemon/13/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/13.png",
+    "local": "assets/pokemon/13/back.png"
+   }
+  },
+  {
+   "id": 14,
+   "name": "딱충이",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/14.png",
+    "local": "assets/pokemon/14/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/14.png",
+    "local": "assets/pokemon/14/back.png"
+   }
+  },
+  {
+   "id": 15,
+   "name": "독침붕",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/15.png",
+    "local": "assets/pokemon/15/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/15.png",
+    "local": "assets/pokemon/15/back.png"
+   }
+  },
+  {
+   "id": 16,
+   "name": "구구",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/16.png",
+    "local": "assets/pokemon/16/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/16.png",
+    "local": "assets/pokemon/16/back.png"
+   }
+  },
+  {
+   "id": 17,
+   "name": "피죤",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/17.png",
+    "local": "assets/pokemon/17/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/17.png",
+    "local": "assets/pokemon/17/back.png"
+   }
+  },
+  {
+   "id": 18,
+   "name": "피죤투",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/18.png",
+    "local": "assets/pokemon/18/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/18.png",
+    "local": "assets/pokemon/18/back.png"
+   }
+  },
+  {
+   "id": 19,
+   "name": "꼬렛",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/19.png",
+    "local": "assets/pokemon/19/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/19.png",
+    "local": "assets/pokemon/19/back.png"
+   }
+  },
+  {
+   "id": 20,
+   "name": "레트라",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/20.png",
+    "local": "assets/pokemon/20/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/20.png",
+    "local": "assets/pokemon/20/back.png"
+   }
+  },
+  {
+   "id": 21,
+   "name": "깨비참",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/21.png",
+    "local": "assets/pokemon/21/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/21.png",
+    "local": "assets/pokemon/21/back.png"
+   }
+  },
+  {
+   "id": 22,
+   "name": "깨비드릴조",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/22.png",
+    "local": "assets/pokemon/22/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/22.png",
+    "local": "assets/pokemon/22/back.png"
+   }
+  },
+  {
+   "id": 23,
+   "name": "아보",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/23.png",
+    "local": "assets/pokemon/23/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/23.png",
+    "local": "assets/pokemon/23/back.png"
+   }
+  },
+  {
+   "id": 24,
+   "name": "아보크",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/24.png",
+    "local": "assets/pokemon/24/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/24.png",
+    "local": "assets/pokemon/24/back.png"
+   }
+  },
+  {
+   "id": 25,
+   "name": "피카츄",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/25.png",
+    "local": "assets/pokemon/25/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/25.png",
+    "local": "assets/pokemon/25/back.png"
+   }
+  },
+  {
+   "id": 26,
+   "name": "라이츄",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/26.png",
+    "local": "assets/pokemon/26/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/26.png",
+    "local": "assets/pokemon/26/back.png"
+   }
+  },
+  {
+   "id": 27,
+   "name": "모래두지",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/27.png",
+    "local": "assets/pokemon/27/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/27.png",
+    "local": "assets/pokemon/27/back.png"
+   }
+  },
+  {
+   "id": 28,
+   "name": "고지",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/28.png",
+    "local": "assets/pokemon/28/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/28.png",
+    "local": "assets/pokemon/28/back.png"
+   }
+  },
+  {
+   "id": 29,
+   "name": "니드런♀",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/29.png",
+    "local": "assets/pokemon/29/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/29.png",
+    "local": "assets/pokemon/29/back.png"
+   }
+  },
+  {
+   "id": 30,
+   "name": "니드리나",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/30.png",
+    "local": "assets/pokemon/30/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/30.png",
+    "local": "assets/pokemon/30/back.png"
+   }
+  },
+  {
+   "id": 31,
+   "name": "니드퀸",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/31.png",
+    "local": "assets/pokemon/31/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/31.png",
+    "local": "assets/pokemon/31/back.png"
+   }
+  },
+  {
+   "id": 32,
+   "name": "니드런♂",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/32.png",
+    "local": "assets/pokemon/32/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/32.png",
+    "local": "assets/pokemon/32/back.png"
+   }
+  },
+  {
+   "id": 33,
+   "name": "니드리노",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/33.png",
+    "local": "assets/pokemon/33/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/33.png",
+    "local": "assets/pokemon/33/back.png"
+   }
+  },
+  {
+   "id": 34,
+   "name": "니드킹",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/34.png",
+    "local": "assets/pokemon/34/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/34.png",
+    "local": "assets/pokemon/34/back.png"
+   }
+  },
+  {
+   "id": 35,
+   "name": "삐삐",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/35.png",
+    "local": "assets/pokemon/35/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/35.png",
+    "local": "assets/pokemon/35/back.png"
+   }
+  },
+  {
+   "id": 36,
+   "name": "픽시",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/36.png",
+    "local": "assets/pokemon/36/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/36.png",
+    "local": "assets/pokemon/36/back.png"
+   }
+  },
+  {
+   "id": 37,
+   "name": "식스테일",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/37.png",
+    "local": "assets/pokemon/37/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/37.png",
+    "local": "assets/pokemon/37/back.png"
+   }
+  },
+  {
+   "id": 38,
+   "name": "나인테일",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/38.png",
+    "local": "assets/pokemon/38/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/38.png",
+    "local": "assets/pokemon/38/back.png"
+   }
+  },
+  {
+   "id": 39,
+   "name": "푸린",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/39.png",
+    "local": "assets/pokemon/39/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/39.png",
+    "local": "assets/pokemon/39/back.png"
+   }
+  },
+  {
+   "id": 40,
+   "name": "푸크린",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/40.png",
+    "local": "assets/pokemon/40/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/40.png",
+    "local": "assets/pokemon/40/back.png"
+   }
+  },
+  {
+   "id": 41,
+   "name": "주뱃",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/41.png",
+    "local": "assets/pokemon/41/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/41.png",
+    "local": "assets/pokemon/41/back.png"
+   }
+  },
+  {
+   "id": 42,
+   "name": "골뱃",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/42.png",
+    "local": "assets/pokemon/42/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/42.png",
+    "local": "assets/pokemon/42/back.png"
+   }
+  },
+  {
+   "id": 43,
+   "name": "뚜벅쵸",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/43.png",
+    "local": "assets/pokemon/43/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/43.png",
+    "local": "assets/pokemon/43/back.png"
+   }
+  },
+  {
+   "id": 44,
+   "name": "냄새꼬",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/44.png",
+    "local": "assets/pokemon/44/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/44.png",
+    "local": "assets/pokemon/44/back.png"
+   }
+  },
+  {
+   "id": 45,
+   "name": "라플레시아",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/45.png",
+    "local": "assets/pokemon/45/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/45.png",
+    "local": "assets/pokemon/45/back.png"
+   }
+  },
+  {
+   "id": 46,
+   "name": "파라스",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/46.png",
+    "local": "assets/pokemon/46/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/46.png",
+    "local": "assets/pokemon/46/back.png"
+   }
+  },
+  {
+   "id": 47,
+   "name": "파라섹트",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/47.png",
+    "local": "assets/pokemon/47/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/47.png",
+    "local": "assets/pokemon/47/back.png"
+   }
+  },
+  {
+   "id": 48,
+   "name": "콘팡",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/48.png",
+    "local": "assets/pokemon/48/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/48.png",
+    "local": "assets/pokemon/48/back.png"
+   }
+  },
+  {
+   "id": 49,
+   "name": "도나리",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/49.png",
+    "local": "assets/pokemon/49/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/49.png",
+    "local": "assets/pokemon/49/back.png"
+   }
+  },
+  {
+   "id": 50,
+   "name": "디그다",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/50.png",
+    "local": "assets/pokemon/50/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/50.png",
+    "local": "assets/pokemon/50/back.png"
+   }
+  },
+  {
+   "id": 51,
+   "name": "닥트리오",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/51.png",
+    "local": "assets/pokemon/51/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/51.png",
+    "local": "assets/pokemon/51/back.png"
+   }
+  },
+  {
+   "id": 52,
+   "name": "나옹",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/52.png",
+    "local": "assets/pokemon/52/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/52.png",
+    "local": "assets/pokemon/52/back.png"
+   }
+  },
+  {
+   "id": 53,
+   "name": "페르시온",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/53.png",
+    "local": "assets/pokemon/53/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/53.png",
+    "local": "assets/pokemon/53/back.png"
+   }
+  },
+  {
+   "id": 54,
+   "name": "고라파덕",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/54.png",
+    "local": "assets/pokemon/54/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/54.png",
+    "local": "assets/pokemon/54/back.png"
+   }
+  },
+  {
+   "id": 55,
+   "name": "골덕",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/55.png",
+    "local": "assets/pokemon/55/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/55.png",
+    "local": "assets/pokemon/55/back.png"
+   }
+  },
+  {
+   "id": 56,
+   "name": "망키",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/56.png",
+    "local": "assets/pokemon/56/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/56.png",
+    "local": "assets/pokemon/56/back.png"
+   }
+  },
+  {
+   "id": 57,
+   "name": "성원숭",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/57.png",
+    "local": "assets/pokemon/57/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/57.png",
+    "local": "assets/pokemon/57/back.png"
+   }
+  },
+  {
+   "id": 58,
+   "name": "가디",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/58.png",
+    "local": "assets/pokemon/58/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/58.png",
+    "local": "assets/pokemon/58/back.png"
+   }
+  },
+  {
+   "id": 59,
+   "name": "윈디",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/59.png",
+    "local": "assets/pokemon/59/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/59.png",
+    "local": "assets/pokemon/59/back.png"
+   }
+  },
+  {
+   "id": 60,
+   "name": "발챙이",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/60.png",
+    "local": "assets/pokemon/60/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/60.png",
+    "local": "assets/pokemon/60/back.png"
+   }
+  },
+  {
+   "id": 61,
+   "name": "슈륙챙이",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/61.png",
+    "local": "assets/pokemon/61/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/61.png",
+    "local": "assets/pokemon/61/back.png"
+   }
+  },
+  {
+   "id": 62,
+   "name": "강챙이",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/62.png",
+    "local": "assets/pokemon/62/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/62.png",
+    "local": "assets/pokemon/62/back.png"
+   }
+  },
+  {
+   "id": 63,
+   "name": "캐이시",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/63.png",
+    "local": "assets/pokemon/63/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/63.png",
+    "local": "assets/pokemon/63/back.png"
+   }
+  },
+  {
+   "id": 64,
+   "name": "윤겔라",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/64.png",
+    "local": "assets/pokemon/64/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/64.png",
+    "local": "assets/pokemon/64/back.png"
+   }
+  },
+  {
+   "id": 65,
+   "name": "후딘",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/65.png",
+    "local": "assets/pokemon/65/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/65.png",
+    "local": "assets/pokemon/65/back.png"
+   }
+  },
+  {
+   "id": 66,
+   "name": "알통몬",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/66.png",
+    "local": "assets/pokemon/66/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/66.png",
+    "local": "assets/pokemon/66/back.png"
+   }
+  },
+  {
+   "id": 67,
+   "name": "근육몬",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/67.png",
+    "local": "assets/pokemon/67/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/67.png",
+    "local": "assets/pokemon/67/back.png"
+   }
+  },
+  {
+   "id": 68,
+   "name": "괴력몬",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/68.png",
+    "local": "assets/pokemon/68/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/68.png",
+    "local": "assets/pokemon/68/back.png"
+   }
+  },
+  {
+   "id": 69,
+   "name": "모다피",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/69.png",
+    "local": "assets/pokemon/69/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/69.png",
+    "local": "assets/pokemon/69/back.png"
+   }
+  },
+  {
+   "id": 70,
+   "name": "우츠동",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/70.png",
+    "local": "assets/pokemon/70/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/70.png",
+    "local": "assets/pokemon/70/back.png"
+   }
+  },
+  {
+   "id": 71,
+   "name": "우츠보트",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/71.png",
+    "local": "assets/pokemon/71/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/71.png",
+    "local": "assets/pokemon/71/back.png"
+   }
+  },
+  {
+   "id": 72,
+   "name": "왕눈해",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/72.png",
+    "local": "assets/pokemon/72/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/72.png",
+    "local": "assets/pokemon/72/back.png"
+   }
+  },
+  {
+   "id": 73,
+   "name": "독파리",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/73.png",
+    "local": "assets/pokemon/73/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/73.png",
+    "local": "assets/pokemon/73/back.png"
+   }
+  },
+  {
+   "id": 74,
+   "name": "꼬마돌",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/74.png",
+    "local": "assets/pokemon/74/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/74.png",
+    "local": "assets/pokemon/74/back.png"
+   }
+  },
+  {
+   "id": 75,
+   "name": "데구리",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/75.png",
+    "local": "assets/pokemon/75/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/75.png",
+    "local": "assets/pokemon/75/back.png"
+   }
+  },
+  {
+   "id": 76,
+   "name": "딱구리",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/76.png",
+    "local": "assets/pokemon/76/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/76.png",
+    "local": "assets/pokemon/76/back.png"
+   }
+  },
+  {
+   "id": 77,
+   "name": "포니타",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/77.png",
+    "local": "assets/pokemon/77/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/77.png",
+    "local": "assets/pokemon/77/back.png"
+   }
+  },
+  {
+   "id": 78,
+   "name": "날쌩마",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/78.png",
+    "local": "assets/pokemon/78/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/78.png",
+    "local": "assets/pokemon/78/back.png"
+   }
+  },
+  {
+   "id": 79,
+   "name": "야돈",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/79.png",
+    "local": "assets/pokemon/79/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/79.png",
+    "local": "assets/pokemon/79/back.png"
+   }
+  },
+  {
+   "id": 80,
+   "name": "야도란",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/80.png",
+    "local": "assets/pokemon/80/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/80.png",
+    "local": "assets/pokemon/80/back.png"
+   }
+  },
+  {
+   "id": 81,
+   "name": "코일",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/81.png",
+    "local": "assets/pokemon/81/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/81.png",
+    "local": "assets/pokemon/81/back.png"
+   }
+  },
+  {
+   "id": 82,
+   "name": "레어코일",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/82.png",
+    "local": "assets/pokemon/82/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/82.png",
+    "local": "assets/pokemon/82/back.png"
+   }
+  },
+  {
+   "id": 83,
+   "name": "파오리",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/83.png",
+    "local": "assets/pokemon/83/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/83.png",
+    "local": "assets/pokemon/83/back.png"
+   }
+  },
+  {
+   "id": 84,
+   "name": "두두",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/84.png",
+    "local": "assets/pokemon/84/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/84.png",
+    "local": "assets/pokemon/84/back.png"
+   }
+  },
+  {
+   "id": 85,
+   "name": "두트리오",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/85.png",
+    "local": "assets/pokemon/85/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/85.png",
+    "local": "assets/pokemon/85/back.png"
+   }
+  },
+  {
+   "id": 86,
+   "name": "쥬쥬",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/86.png",
+    "local": "assets/pokemon/86/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/86.png",
+    "local": "assets/pokemon/86/back.png"
+   }
+  },
+  {
+   "id": 87,
+   "name": "쥬레곤",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/87.png",
+    "local": "assets/pokemon/87/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/87.png",
+    "local": "assets/pokemon/87/back.png"
+   }
+  },
+  {
+   "id": 88,
+   "name": "질퍽이",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/88.png",
+    "local": "assets/pokemon/88/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/88.png",
+    "local": "assets/pokemon/88/back.png"
+   }
+  },
+  {
+   "id": 89,
+   "name": "질뻐기",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/89.png",
+    "local": "assets/pokemon/89/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/89.png",
+    "local": "assets/pokemon/89/back.png"
+   }
+  },
+  {
+   "id": 90,
+   "name": "셀러",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/90.png",
+    "local": "assets/pokemon/90/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/90.png",
+    "local": "assets/pokemon/90/back.png"
+   }
+  },
+  {
+   "id": 91,
+   "name": "파르셀",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/91.png",
+    "local": "assets/pokemon/91/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/91.png",
+    "local": "assets/pokemon/91/back.png"
+   }
+  },
+  {
+   "id": 92,
+   "name": "고오스",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/92.png",
+    "local": "assets/pokemon/92/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/92.png",
+    "local": "assets/pokemon/92/back.png"
+   }
+  },
+  {
+   "id": 93,
+   "name": "고우스트",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/93.png",
+    "local": "assets/pokemon/93/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/93.png",
+    "local": "assets/pokemon/93/back.png"
+   }
+  },
+  {
+   "id": 94,
+   "name": "팬텀",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/94.png",
+    "local": "assets/pokemon/94/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/94.png",
+    "local": "assets/pokemon/94/back.png"
+   }
+  },
+  {
+   "id": 95,
+   "name": "롱스톤",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/95.png",
+    "local": "assets/pokemon/95/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/95.png",
+    "local": "assets/pokemon/95/back.png"
+   }
+  },
+  {
+   "id": 96,
+   "name": "슬리프",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/96.png",
+    "local": "assets/pokemon/96/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/96.png",
+    "local": "assets/pokemon/96/back.png"
+   }
+  },
+  {
+   "id": 97,
+   "name": "슬리퍼",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/97.png",
+    "local": "assets/pokemon/97/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/97.png",
+    "local": "assets/pokemon/97/back.png"
+   }
+  },
+  {
+   "id": 98,
+   "name": "크랩",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/98.png",
+    "local": "assets/pokemon/98/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/98.png",
+    "local": "assets/pokemon/98/back.png"
+   }
+  },
+  {
+   "id": 99,
+   "name": "킹크랩",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/99.png",
+    "local": "assets/pokemon/99/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/99.png",
+    "local": "assets/pokemon/99/back.png"
+   }
+  },
+  {
+   "id": 100,
+   "name": "찌리리공",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/100.png",
+    "local": "assets/pokemon/100/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/100.png",
+    "local": "assets/pokemon/100/back.png"
+   }
+  },
+  {
+   "id": 101,
+   "name": "붐볼",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/101.png",
+    "local": "assets/pokemon/101/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/101.png",
+    "local": "assets/pokemon/101/back.png"
+   }
+  },
+  {
+   "id": 102,
+   "name": "아라리",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/102.png",
+    "local": "assets/pokemon/102/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/102.png",
+    "local": "assets/pokemon/102/back.png"
+   }
+  },
+  {
+   "id": 103,
+   "name": "나시",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/103.png",
+    "local": "assets/pokemon/103/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/103.png",
+    "local": "assets/pokemon/103/back.png"
+   }
+  },
+  {
+   "id": 104,
+   "name": "탕구리",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/104.png",
+    "local": "assets/pokemon/104/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/104.png",
+    "local": "assets/pokemon/104/back.png"
+   }
+  },
+  {
+   "id": 105,
+   "name": "텅구리",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/105.png",
+    "local": "assets/pokemon/105/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/105.png",
+    "local": "assets/pokemon/105/back.png"
+   }
+  },
+  {
+   "id": 106,
+   "name": "시라소몬",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/106.png",
+    "local": "assets/pokemon/106/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/106.png",
+    "local": "assets/pokemon/106/back.png"
+   }
+  },
+  {
+   "id": 107,
+   "name": "홍수몬",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/107.png",
+    "local": "assets/pokemon/107/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/107.png",
+    "local": "assets/pokemon/107/back.png"
+   }
+  },
+  {
+   "id": 108,
+   "name": "내루미",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/108.png",
+    "local": "assets/pokemon/108/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/108.png",
+    "local": "assets/pokemon/108/back.png"
+   }
+  },
+  {
+   "id": 109,
+   "name": "또가스",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/109.png",
+    "local": "assets/pokemon/109/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/109.png",
+    "local": "assets/pokemon/109/back.png"
+   }
+  },
+  {
+   "id": 110,
+   "name": "또도가스",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/110.png",
+    "local": "assets/pokemon/110/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/110.png",
+    "local": "assets/pokemon/110/back.png"
+   }
+  },
+  {
+   "id": 111,
+   "name": "뿔카노",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/111.png",
+    "local": "assets/pokemon/111/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/111.png",
+    "local": "assets/pokemon/111/back.png"
+   }
+  },
+  {
+   "id": 112,
+   "name": "코뿌리",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/112.png",
+    "local": "assets/pokemon/112/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/112.png",
+    "local": "assets/pokemon/112/back.png"
+   }
+  },
+  {
+   "id": 113,
+   "name": "럭키",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/113.png",
+    "local": "assets/pokemon/113/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/113.png",
+    "local": "assets/pokemon/113/back.png"
+   }
+  },
+  {
+   "id": 114,
+   "name": "덩쿠리",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/114.png",
+    "local": "assets/pokemon/114/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/114.png",
+    "local": "assets/pokemon/114/back.png"
+   }
+  },
+  {
+   "id": 115,
+   "name": "캥카",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/115.png",
+    "local": "assets/pokemon/115/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/115.png",
+    "local": "assets/pokemon/115/back.png"
+   }
+  },
+  {
+   "id": 116,
+   "name": "쏘드라",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/116.png",
+    "local": "assets/pokemon/116/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/116.png",
+    "local": "assets/pokemon/116/back.png"
+   }
+  },
+  {
+   "id": 117,
+   "name": "시드라",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/117.png",
+    "local": "assets/pokemon/117/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/117.png",
+    "local": "assets/pokemon/117/back.png"
+   }
+  },
+  {
+   "id": 118,
+   "name": "콘치",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/118.png",
+    "local": "assets/pokemon/118/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/118.png",
+    "local": "assets/pokemon/118/back.png"
+   }
+  },
+  {
+   "id": 119,
+   "name": "왕콘치",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/119.png",
+    "local": "assets/pokemon/119/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/119.png",
+    "local": "assets/pokemon/119/back.png"
+   }
+  },
+  {
+   "id": 120,
+   "name": "별가사리",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/120.png",
+    "local": "assets/pokemon/120/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/120.png",
+    "local": "assets/pokemon/120/back.png"
+   }
+  },
+  {
+   "id": 121,
+   "name": "아쿠스타",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/121.png",
+    "local": "assets/pokemon/121/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/121.png",
+    "local": "assets/pokemon/121/back.png"
+   }
+  },
+  {
+   "id": 122,
+   "name": "마임맨",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/122.png",
+    "local": "assets/pokemon/122/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/122.png",
+    "local": "assets/pokemon/122/back.png"
+   }
+  },
+  {
+   "id": 123,
+   "name": "스라크",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/123.png",
+    "local": "assets/pokemon/123/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/123.png",
+    "local": "assets/pokemon/123/back.png"
+   }
+  },
+  {
+   "id": 124,
+   "name": "루주라",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/124.png",
+    "local": "assets/pokemon/124/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/124.png",
+    "local": "assets/pokemon/124/back.png"
+   }
+  },
+  {
+   "id": 125,
+   "name": "에레브",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/125.png",
+    "local": "assets/pokemon/125/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/125.png",
+    "local": "assets/pokemon/125/back.png"
+   }
+  },
+  {
+   "id": 126,
+   "name": "마그마",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/126.png",
+    "local": "assets/pokemon/126/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/126.png",
+    "local": "assets/pokemon/126/back.png"
+   }
+  },
+  {
+   "id": 127,
+   "name": "쁘사이저",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/127.png",
+    "local": "assets/pokemon/127/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/127.png",
+    "local": "assets/pokemon/127/back.png"
+   }
+  },
+  {
+   "id": 128,
+   "name": "켄타로스",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/128.png",
+    "local": "assets/pokemon/128/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/128.png",
+    "local": "assets/pokemon/128/back.png"
+   }
+  },
+  {
+   "id": 129,
+   "name": "잉어킹",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/129.png",
+    "local": "assets/pokemon/129/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/129.png",
+    "local": "assets/pokemon/129/back.png"
+   }
+  },
+  {
+   "id": 130,
+   "name": "갸라도스",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/130.png",
+    "local": "assets/pokemon/130/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/130.png",
+    "local": "assets/pokemon/130/back.png"
+   }
+  },
+  {
+   "id": 131,
+   "name": "라프라스",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/131.png",
+    "local": "assets/pokemon/131/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/131.png",
+    "local": "assets/pokemon/131/back.png"
+   }
+  },
+  {
+   "id": 132,
+   "name": "메타몽",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/132.png",
+    "local": "assets/pokemon/132/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/132.png",
+    "local": "assets/pokemon/132/back.png"
+   }
+  },
+  {
+   "id": 133,
+   "name": "이브이",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/133.png",
+    "local": "assets/pokemon/133/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/133.png",
+    "local": "assets/pokemon/133/back.png"
+   }
+  },
+  {
+   "id": 134,
+   "name": "샤미드",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/134.png",
+    "local": "assets/pokemon/134/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/134.png",
+    "local": "assets/pokemon/134/back.png"
+   }
+  },
+  {
+   "id": 135,
+   "name": "쥬피썬더",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/135.png",
+    "local": "assets/pokemon/135/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/135.png",
+    "local": "assets/pokemon/135/back.png"
+   }
+  },
+  {
+   "id": 136,
+   "name": "부스터",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/136.png",
+    "local": "assets/pokemon/136/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/136.png",
+    "local": "assets/pokemon/136/back.png"
+   }
+  },
+  {
+   "id": 137,
+   "name": "폴리곤",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/137.png",
+    "local": "assets/pokemon/137/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/137.png",
+    "local": "assets/pokemon/137/back.png"
+   }
+  },
+  {
+   "id": 138,
+   "name": "암나이트",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/138.png",
+    "local": "assets/pokemon/138/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/138.png",
+    "local": "assets/pokemon/138/back.png"
+   }
+  },
+  {
+   "id": 139,
+   "name": "암스타",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/139.png",
+    "local": "assets/pokemon/139/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/139.png",
+    "local": "assets/pokemon/139/back.png"
+   }
+  },
+  {
+   "id": 140,
+   "name": "투구",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/140.png",
+    "local": "assets/pokemon/140/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/140.png",
+    "local": "assets/pokemon/140/back.png"
+   }
+  },
+  {
+   "id": 141,
+   "name": "투구푸스",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/141.png",
+    "local": "assets/pokemon/141/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/141.png",
+    "local": "assets/pokemon/141/back.png"
+   }
+  },
+  {
+   "id": 142,
+   "name": "프테라",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/142.png",
+    "local": "assets/pokemon/142/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/142.png",
+    "local": "assets/pokemon/142/back.png"
+   }
+  },
+  {
+   "id": 143,
+   "name": "잠만보",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/143.png",
+    "local": "assets/pokemon/143/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/143.png",
+    "local": "assets/pokemon/143/back.png"
+   }
+  },
+  {
+   "id": 144,
+   "name": "프리져",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/144.png",
+    "local": "assets/pokemon/144/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/144.png",
+    "local": "assets/pokemon/144/back.png"
+   }
+  },
+  {
+   "id": 145,
+   "name": "썬더",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/145.png",
+    "local": "assets/pokemon/145/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/145.png",
+    "local": "assets/pokemon/145/back.png"
+   }
+  },
+  {
+   "id": 146,
+   "name": "파이어",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/146.png",
+    "local": "assets/pokemon/146/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/146.png",
+    "local": "assets/pokemon/146/back.png"
+   }
+  },
+  {
+   "id": 147,
+   "name": "미뇽",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/147.png",
+    "local": "assets/pokemon/147/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/147.png",
+    "local": "assets/pokemon/147/back.png"
+   }
+  },
+  {
+   "id": 148,
+   "name": "신뇽",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/148.png",
+    "local": "assets/pokemon/148/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/148.png",
+    "local": "assets/pokemon/148/back.png"
+   }
+  },
+  {
+   "id": 149,
+   "name": "망나뇽",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/149.png",
+    "local": "assets/pokemon/149/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/149.png",
+    "local": "assets/pokemon/149/back.png"
+   }
+  },
+  {
+   "id": 150,
+   "name": "뮤츠",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/150.png",
+    "local": "assets/pokemon/150/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/150.png",
+    "local": "assets/pokemon/150/back.png"
+   }
+  },
+  {
+   "id": 151,
+   "name": "뮤",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/151.png",
+    "local": "assets/pokemon/151/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/151.png",
+    "local": "assets/pokemon/151/back.png"
+   }
+  },
+  {
+   "id": 152,
+   "name": "치코리타",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/152.png",
+    "local": "assets/pokemon/152/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/152.png",
+    "local": "assets/pokemon/152/back.png"
+   }
+  },
+  {
+   "id": 153,
+   "name": "베이리프",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/153.png",
+    "local": "assets/pokemon/153/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/153.png",
+    "local": "assets/pokemon/153/back.png"
+   }
+  },
+  {
+   "id": 154,
+   "name": "메가니움",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/154.png",
+    "local": "assets/pokemon/154/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/154.png",
+    "local": "assets/pokemon/154/back.png"
+   }
+  },
+  {
+   "id": 155,
+   "name": "브케인",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/155.png",
+    "local": "assets/pokemon/155/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/155.png",
+    "local": "assets/pokemon/155/back.png"
+   }
+  },
+  {
+   "id": 156,
+   "name": "마그케인",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/156.png",
+    "local": "assets/pokemon/156/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/156.png",
+    "local": "assets/pokemon/156/back.png"
+   }
+  },
+  {
+   "id": 157,
+   "name": "블레이범",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/157.png",
+    "local": "assets/pokemon/157/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/157.png",
+    "local": "assets/pokemon/157/back.png"
+   }
+  },
+  {
+   "id": 158,
+   "name": "리아코",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/158.png",
+    "local": "assets/pokemon/158/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/158.png",
+    "local": "assets/pokemon/158/back.png"
+   }
+  },
+  {
+   "id": 159,
+   "name": "엘리게이",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/159.png",
+    "local": "assets/pokemon/159/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/159.png",
+    "local": "assets/pokemon/159/back.png"
+   }
+  },
+  {
+   "id": 160,
+   "name": "장크로다일",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/160.png",
+    "local": "assets/pokemon/160/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/160.png",
+    "local": "assets/pokemon/160/back.png"
+   }
+  },
+  {
+   "id": 161,
+   "name": "꼬리선",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/161.png",
+    "local": "assets/pokemon/161/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/161.png",
+    "local": "assets/pokemon/161/back.png"
+   }
+  },
+  {
+   "id": 162,
+   "name": "다꼬리",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/162.png",
+    "local": "assets/pokemon/162/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/162.png",
+    "local": "assets/pokemon/162/back.png"
+   }
+  },
+  {
+   "id": 163,
+   "name": "부우부",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/163.png",
+    "local": "assets/pokemon/163/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/163.png",
+    "local": "assets/pokemon/163/back.png"
+   }
+  },
+  {
+   "id": 164,
+   "name": "야부엉",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/164.png",
+    "local": "assets/pokemon/164/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/164.png",
+    "local": "assets/pokemon/164/back.png"
+   }
+  },
+  {
+   "id": 165,
+   "name": "레디바",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/165.png",
+    "local": "assets/pokemon/165/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/165.png",
+    "local": "assets/pokemon/165/back.png"
+   }
+  },
+  {
+   "id": 166,
+   "name": "레디안",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/166.png",
+    "local": "assets/pokemon/166/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/166.png",
+    "local": "assets/pokemon/166/back.png"
+   }
+  },
+  {
+   "id": 167,
+   "name": "페이검",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/167.png",
+    "local": "assets/pokemon/167/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/167.png",
+    "local": "assets/pokemon/167/back.png"
+   }
+  },
+  {
+   "id": 168,
+   "name": "아리아도스",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/168.png",
+    "local": "assets/pokemon/168/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/168.png",
+    "local": "assets/pokemon/168/back.png"
+   }
+  },
+  {
+   "id": 169,
+   "name": "크로뱃",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/169.png",
+    "local": "assets/pokemon/169/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/169.png",
+    "local": "assets/pokemon/169/back.png"
+   }
+  },
+  {
+   "id": 170,
+   "name": "초라기",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/170.png",
+    "local": "assets/pokemon/170/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/170.png",
+    "local": "assets/pokemon/170/back.png"
+   }
+  },
+  {
+   "id": 171,
+   "name": "랜턴",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/171.png",
+    "local": "assets/pokemon/171/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/171.png",
+    "local": "assets/pokemon/171/back.png"
+   }
+  },
+  {
+   "id": 172,
+   "name": "피츄",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/172.png",
+    "local": "assets/pokemon/172/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/172.png",
+    "local": "assets/pokemon/172/back.png"
+   }
+  },
+  {
+   "id": 173,
+   "name": "삐",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/173.png",
+    "local": "assets/pokemon/173/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/173.png",
+    "local": "assets/pokemon/173/back.png"
+   }
+  },
+  {
+   "id": 174,
+   "name": "푸푸린",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/174.png",
+    "local": "assets/pokemon/174/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/174.png",
+    "local": "assets/pokemon/174/back.png"
+   }
+  },
+  {
+   "id": 175,
+   "name": "토게피",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/175.png",
+    "local": "assets/pokemon/175/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/175.png",
+    "local": "assets/pokemon/175/back.png"
+   }
+  },
+  {
+   "id": 176,
+   "name": "토게틱",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/176.png",
+    "local": "assets/pokemon/176/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/176.png",
+    "local": "assets/pokemon/176/back.png"
+   }
+  },
+  {
+   "id": 177,
+   "name": "네이티",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/177.png",
+    "local": "assets/pokemon/177/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/177.png",
+    "local": "assets/pokemon/177/back.png"
+   }
+  },
+  {
+   "id": 178,
+   "name": "네이티오",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/178.png",
+    "local": "assets/pokemon/178/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/178.png",
+    "local": "assets/pokemon/178/back.png"
+   }
+  },
+  {
+   "id": 179,
+   "name": "메리프",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/179.png",
+    "local": "assets/pokemon/179/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/179.png",
+    "local": "assets/pokemon/179/back.png"
+   }
+  },
+  {
+   "id": 180,
+   "name": "보송송",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/180.png",
+    "local": "assets/pokemon/180/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/180.png",
+    "local": "assets/pokemon/180/back.png"
+   }
+  },
+  {
+   "id": 181,
+   "name": "전룡",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/181.png",
+    "local": "assets/pokemon/181/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/181.png",
+    "local": "assets/pokemon/181/back.png"
+   }
+  },
+  {
+   "id": 182,
+   "name": "아르코",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/182.png",
+    "local": "assets/pokemon/182/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/182.png",
+    "local": "assets/pokemon/182/back.png"
+   }
+  },
+  {
+   "id": 183,
+   "name": "마릴",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/183.png",
+    "local": "assets/pokemon/183/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/183.png",
+    "local": "assets/pokemon/183/back.png"
+   }
+  },
+  {
+   "id": 184,
+   "name": "마릴리",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/184.png",
+    "local": "assets/pokemon/184/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/184.png",
+    "local": "assets/pokemon/184/back.png"
+   }
+  },
+  {
+   "id": 185,
+   "name": "꼬지모",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/185.png",
+    "local": "assets/pokemon/185/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/185.png",
+    "local": "assets/pokemon/185/back.png"
+   }
+  },
+  {
+   "id": 186,
+   "name": "왕구리",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/186.png",
+    "local": "assets/pokemon/186/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/186.png",
+    "local": "assets/pokemon/186/back.png"
+   }
+  },
+  {
+   "id": 187,
+   "name": "통통코",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/187.png",
+    "local": "assets/pokemon/187/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/187.png",
+    "local": "assets/pokemon/187/back.png"
+   }
+  },
+  {
+   "id": 188,
+   "name": "두코",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/188.png",
+    "local": "assets/pokemon/188/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/188.png",
+    "local": "assets/pokemon/188/back.png"
+   }
+  },
+  {
+   "id": 189,
+   "name": "솜솜코",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/189.png",
+    "local": "assets/pokemon/189/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/189.png",
+    "local": "assets/pokemon/189/back.png"
+   }
+  },
+  {
+   "id": 190,
+   "name": "에이팜",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/190.png",
+    "local": "assets/pokemon/190/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/190.png",
+    "local": "assets/pokemon/190/back.png"
+   }
+  },
+  {
+   "id": 191,
+   "name": "해너츠",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/191.png",
+    "local": "assets/pokemon/191/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/191.png",
+    "local": "assets/pokemon/191/back.png"
+   }
+  },
+  {
+   "id": 192,
+   "name": "해루미",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/192.png",
+    "local": "assets/pokemon/192/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/192.png",
+    "local": "assets/pokemon/192/back.png"
+   }
+  },
+  {
+   "id": 193,
+   "name": "왕자리",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/193.png",
+    "local": "assets/pokemon/193/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/193.png",
+    "local": "assets/pokemon/193/back.png"
+   }
+  },
+  {
+   "id": 194,
+   "name": "우파",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/194.png",
+    "local": "assets/pokemon/194/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/194.png",
+    "local": "assets/pokemon/194/back.png"
+   }
+  },
+  {
+   "id": 195,
+   "name": "누오",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/195.png",
+    "local": "assets/pokemon/195/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/195.png",
+    "local": "assets/pokemon/195/back.png"
+   }
+  },
+  {
+   "id": 196,
+   "name": "에브이",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/196.png",
+    "local": "assets/pokemon/196/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/196.png",
+    "local": "assets/pokemon/196/back.png"
+   }
+  },
+  {
+   "id": 197,
+   "name": "블래키",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/197.png",
+    "local": "assets/pokemon/197/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/197.png",
+    "local": "assets/pokemon/197/back.png"
+   }
+  },
+  {
+   "id": 198,
+   "name": "니로우",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/198.png",
+    "local": "assets/pokemon/198/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/198.png",
+    "local": "assets/pokemon/198/back.png"
+   }
+  },
+  {
+   "id": 199,
+   "name": "야도킹",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/199.png",
+    "local": "assets/pokemon/199/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/199.png",
+    "local": "assets/pokemon/199/back.png"
+   }
+  },
+  {
+   "id": 200,
+   "name": "무우마",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/200.png",
+    "local": "assets/pokemon/200/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/200.png",
+    "local": "assets/pokemon/200/back.png"
+   }
+  },
+  {
+   "id": 201,
+   "name": "안농",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/201.png",
+    "local": "assets/pokemon/201/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/201.png",
+    "local": "assets/pokemon/201/back.png"
+   }
+  },
+  {
+   "id": 202,
+   "name": "마자용",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/202.png",
+    "local": "assets/pokemon/202/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/202.png",
+    "local": "assets/pokemon/202/back.png"
+   }
+  },
+  {
+   "id": 203,
+   "name": "키링키",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/203.png",
+    "local": "assets/pokemon/203/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/203.png",
+    "local": "assets/pokemon/203/back.png"
+   }
+  },
+  {
+   "id": 204,
+   "name": "피콘",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/204.png",
+    "local": "assets/pokemon/204/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/204.png",
+    "local": "assets/pokemon/204/back.png"
+   }
+  },
+  {
+   "id": 205,
+   "name": "쏘콘",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/205.png",
+    "local": "assets/pokemon/205/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/205.png",
+    "local": "assets/pokemon/205/back.png"
+   }
+  },
+  {
+   "id": 206,
+   "name": "노고치",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/206.png",
+    "local": "assets/pokemon/206/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/206.png",
+    "local": "assets/pokemon/206/back.png"
+   }
+  },
+  {
+   "id": 207,
+   "name": "글라이거",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/207.png",
+    "local": "assets/pokemon/207/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/207.png",
+    "local": "assets/pokemon/207/back.png"
+   }
+  },
+  {
+   "id": 208,
+   "name": "강철톤",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/208.png",
+    "local": "assets/pokemon/208/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/208.png",
+    "local": "assets/pokemon/208/back.png"
+   }
+  },
+  {
+   "id": 209,
+   "name": "블루",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/209.png",
+    "local": "assets/pokemon/209/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/209.png",
+    "local": "assets/pokemon/209/back.png"
+   }
+  },
+  {
+   "id": 210,
+   "name": "그랑블루",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/210.png",
+    "local": "assets/pokemon/210/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/210.png",
+    "local": "assets/pokemon/210/back.png"
+   }
+  },
+  {
+   "id": 211,
+   "name": "침바루",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/211.png",
+    "local": "assets/pokemon/211/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/211.png",
+    "local": "assets/pokemon/211/back.png"
+   }
+  },
+  {
+   "id": 212,
+   "name": "핫삼",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/212.png",
+    "local": "assets/pokemon/212/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/212.png",
+    "local": "assets/pokemon/212/back.png"
+   }
+  },
+  {
+   "id": 213,
+   "name": "단단지",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/213.png",
+    "local": "assets/pokemon/213/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/213.png",
+    "local": "assets/pokemon/213/back.png"
+   }
+  },
+  {
+   "id": 214,
+   "name": "헤라크로스",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/214.png",
+    "local": "assets/pokemon/214/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/214.png",
+    "local": "assets/pokemon/214/back.png"
+   }
+  },
+  {
+   "id": 215,
+   "name": "포푸니",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/215.png",
+    "local": "assets/pokemon/215/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/215.png",
+    "local": "assets/pokemon/215/back.png"
+   }
+  },
+  {
+   "id": 216,
+   "name": "깜지곰",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/216.png",
+    "local": "assets/pokemon/216/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/216.png",
+    "local": "assets/pokemon/216/back.png"
+   }
+  },
+  {
+   "id": 217,
+   "name": "링곰",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/217.png",
+    "local": "assets/pokemon/217/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/217.png",
+    "local": "assets/pokemon/217/back.png"
+   }
+  },
+  {
+   "id": 218,
+   "name": "마그마그",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/218.png",
+    "local": "assets/pokemon/218/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/218.png",
+    "local": "assets/pokemon/218/back.png"
+   }
+  },
+  {
+   "id": 219,
+   "name": "마그카르고",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/219.png",
+    "local": "assets/pokemon/219/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/219.png",
+    "local": "assets/pokemon/219/back.png"
+   }
+  },
+  {
+   "id": 220,
+   "name": "꾸꾸리",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/220.png",
+    "local": "assets/pokemon/220/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/220.png",
+    "local": "assets/pokemon/220/back.png"
+   }
+  },
+  {
+   "id": 221,
+   "name": "메꾸리",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/221.png",
+    "local": "assets/pokemon/221/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/221.png",
+    "local": "assets/pokemon/221/back.png"
+   }
+  },
+  {
+   "id": 222,
+   "name": "코산호",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/222.png",
+    "local": "assets/pokemon/222/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/222.png",
+    "local": "assets/pokemon/222/back.png"
+   }
+  },
+  {
+   "id": 223,
+   "name": "총어",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/223.png",
+    "local": "assets/pokemon/223/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/223.png",
+    "local": "assets/pokemon/223/back.png"
+   }
+  },
+  {
+   "id": 224,
+   "name": "대포무노",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/224.png",
+    "local": "assets/pokemon/224/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/224.png",
+    "local": "assets/pokemon/224/back.png"
+   }
+  },
+  {
+   "id": 225,
+   "name": "딜리버드",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/225.png",
+    "local": "assets/pokemon/225/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/225.png",
+    "local": "assets/pokemon/225/back.png"
+   }
+  },
+  {
+   "id": 226,
+   "name": "만타인",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/226.png",
+    "local": "assets/pokemon/226/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/226.png",
+    "local": "assets/pokemon/226/back.png"
+   }
+  },
+  {
+   "id": 227,
+   "name": "무장조",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/227.png",
+    "local": "assets/pokemon/227/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/227.png",
+    "local": "assets/pokemon/227/back.png"
+   }
+  },
+  {
+   "id": 228,
+   "name": "델빌",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/228.png",
+    "local": "assets/pokemon/228/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/228.png",
+    "local": "assets/pokemon/228/back.png"
+   }
+  },
+  {
+   "id": 229,
+   "name": "헬가",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/229.png",
+    "local": "assets/pokemon/229/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/229.png",
+    "local": "assets/pokemon/229/back.png"
+   }
+  },
+  {
+   "id": 230,
+   "name": "킹드라",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/230.png",
+    "local": "assets/pokemon/230/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/230.png",
+    "local": "assets/pokemon/230/back.png"
+   }
+  },
+  {
+   "id": 231,
+   "name": "코코리",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/231.png",
+    "local": "assets/pokemon/231/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/231.png",
+    "local": "assets/pokemon/231/back.png"
+   }
+  },
+  {
+   "id": 232,
+   "name": "코리갑",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/232.png",
+    "local": "assets/pokemon/232/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/232.png",
+    "local": "assets/pokemon/232/back.png"
+   }
+  },
+  {
+   "id": 233,
+   "name": "폴리곤2",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/233.png",
+    "local": "assets/pokemon/233/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/233.png",
+    "local": "assets/pokemon/233/back.png"
+   }
+  },
+  {
+   "id": 234,
+   "name": "노라키",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/234.png",
+    "local": "assets/pokemon/234/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/234.png",
+    "local": "assets/pokemon/234/back.png"
+   }
+  },
+  {
+   "id": 235,
+   "name": "루브도",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/235.png",
+    "local": "assets/pokemon/235/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/235.png",
+    "local": "assets/pokemon/235/back.png"
+   }
+  },
+  {
+   "id": 236,
+   "name": "배루키",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/236.png",
+    "local": "assets/pokemon/236/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/236.png",
+    "local": "assets/pokemon/236/back.png"
+   }
+  },
+  {
+   "id": 237,
+   "name": "카포에라",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/237.png",
+    "local": "assets/pokemon/237/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/237.png",
+    "local": "assets/pokemon/237/back.png"
+   }
+  },
+  {
+   "id": 238,
+   "name": "뽀뽀라",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/238.png",
+    "local": "assets/pokemon/238/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/238.png",
+    "local": "assets/pokemon/238/back.png"
+   }
+  },
+  {
+   "id": 239,
+   "name": "에레키드",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/239.png",
+    "local": "assets/pokemon/239/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/239.png",
+    "local": "assets/pokemon/239/back.png"
+   }
+  },
+  {
+   "id": 240,
+   "name": "마그비",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/240.png",
+    "local": "assets/pokemon/240/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/240.png",
+    "local": "assets/pokemon/240/back.png"
+   }
+  },
+  {
+   "id": 241,
+   "name": "밀탱크",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/241.png",
+    "local": "assets/pokemon/241/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/241.png",
+    "local": "assets/pokemon/241/back.png"
+   }
+  },
+  {
+   "id": 242,
+   "name": "해피너스",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/242.png",
+    "local": "assets/pokemon/242/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/242.png",
+    "local": "assets/pokemon/242/back.png"
+   }
+  },
+  {
+   "id": 243,
+   "name": "라이코",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/243.png",
+    "local": "assets/pokemon/243/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/243.png",
+    "local": "assets/pokemon/243/back.png"
+   }
+  },
+  {
+   "id": 244,
+   "name": "앤테이",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/244.png",
+    "local": "assets/pokemon/244/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/244.png",
+    "local": "assets/pokemon/244/back.png"
+   }
+  },
+  {
+   "id": 245,
+   "name": "스이쿤",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/245.png",
+    "local": "assets/pokemon/245/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/245.png",
+    "local": "assets/pokemon/245/back.png"
+   }
+  },
+  {
+   "id": 246,
+   "name": "애버라스",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/246.png",
+    "local": "assets/pokemon/246/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/246.png",
+    "local": "assets/pokemon/246/back.png"
+   }
+  },
+  {
+   "id": 247,
+   "name": "데기라스",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/247.png",
+    "local": "assets/pokemon/247/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/247.png",
+    "local": "assets/pokemon/247/back.png"
+   }
+  },
+  {
+   "id": 248,
+   "name": "마기라스",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/248.png",
+    "local": "assets/pokemon/248/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/248.png",
+    "local": "assets/pokemon/248/back.png"
+   }
+  },
+  {
+   "id": 249,
+   "name": "루기아",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/249.png",
+    "local": "assets/pokemon/249/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/249.png",
+    "local": "assets/pokemon/249/back.png"
+   }
+  },
+  {
+   "id": 250,
+   "name": "칠색조",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/250.png",
+    "local": "assets/pokemon/250/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/250.png",
+    "local": "assets/pokemon/250/back.png"
+   }
+  },
+  {
+   "id": 251,
+   "name": "세레비",
+   "set": "heartgold-soulsilver",
+   "front": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/251.png",
+    "local": "assets/pokemon/251/front.png"
+   },
+   "back": {
+    "url": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-iv/heartgold-soulsilver/back/251.png",
+    "local": "assets/pokemon/251/back.png"
+   }
+  }
+ ],
+ "trainers": [
+  {
+   "key": "player",
+   "url": "https://play.pokemonshowdown.com/sprites/trainers/rocketgrunt.png",
+   "local": "assets/trainers/player.png"
+  },
+  {
+   "key": "gruntF",
+   "url": "https://play.pokemonshowdown.com/sprites/trainers/rocketgruntf.png",
+   "local": "assets/trainers/gruntF.png"
+  },
+  {
+   "key": "senior",
+   "url": "https://play.pokemonshowdown.com/sprites/trainers/rocketgrunt.png",
+   "local": "assets/trainers/senior.png"
+  },
+  {
+   "key": "leader",
+   "url": "https://play.pokemonshowdown.com/sprites/trainers/rocketexecutive-gen2.png",
+   "local": "assets/trainers/leader.png"
+  },
+  {
+   "key": "petrel",
+   "url": "https://play.pokemonshowdown.com/sprites/trainers/petrel.png",
+   "local": "assets/trainers/petrel.png"
+  },
+  {
+   "key": "archer",
+   "url": "https://play.pokemonshowdown.com/sprites/trainers/archer.png",
+   "local": "assets/trainers/archer.png"
+  },
+  {
+   "key": "giovanni",
+   "url": "https://play.pokemonshowdown.com/sprites/trainers/giovanni.png",
+   "local": "assets/trainers/giovanni.png"
+  },
+  {
+   "key": "red",
+   "url": "https://play.pokemonshowdown.com/sprites/trainers/red-gen2.png",
+   "local": "assets/trainers/red.png"
+  },
+  {
+   "key": "ash",
+   "url": "https://play.pokemonshowdown.com/sprites/trainers/ash.png",
+   "local": "assets/trainers/ash.png"
+  },
+  {
+   "key": "police",
+   "url": "https://play.pokemonshowdown.com/sprites/trainers/policeman.png",
+   "local": "assets/trainers/police.png"
+  },
+  {
+   "key": "looker",
+   "url": "https://play.pokemonshowdown.com/sprites/trainers/looker-gen4.png",
+   "local": "assets/trainers/looker.png"
+  },
+  {
+   "key": "scientist",
+   "url": "https://play.pokemonshowdown.com/sprites/trainers/scientist.png",
+   "local": "assets/trainers/scientist.png"
+  }
+ ],
+ "data": {
+  "pokeapi": "https://pokeapi.co/api/v2/",
+  "collectedAt": "2026-11-24",
+  "speciesCount": 251,
+  "moveCount": 938,
+  "moveListCount": 938,
+  "typeCount": 17
+ }
+}
