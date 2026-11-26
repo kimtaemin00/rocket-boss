@@ -13,7 +13,7 @@
 import { nextRandom } from '../src/game/rng.js';
 import { getSpecies } from '../src/game/data.js';
 import { teamFrom, patrolLevel } from '../src/game/encounter.js';
-import { levelUp } from '../src/game/party.js';
+import { levelUp, growthLines } from '../src/game/party.js';
 
 // ---------- 예약 큐 ----------
 
@@ -133,8 +133,9 @@ export const EVENTS = {
     choices: () => [{ id: 'ok', label: '함께 훈련한다', note: '선두 포켓몬 레벨 +1' }],
     choose(d) {
       const mon = lead(d);
-      const learned = levelUp(mon, 1);
-      return { lines: [`${getSpecies(mon.speciesId).name} Lv.${mon.level}!`, ...learned.map((m) => `새 기술 ${m}을(를) 배웠다!`)] };
+      const name = getSpecies(mon.speciesId).name;
+      const grown = levelUp(mon, 1, d.rng);
+      return { lines: [`${name} Lv.${mon.level}!`, ...growthLines(grown).map((l) => l.trim())] };
     },
   },
 

@@ -1,0 +1,78 @@
+{
+ "games": 100,
+ "seeds": "1001..1100",
+ "clearRate": "100/100",
+ "clearYearDistribution": {
+  "5": 31,
+  "6": 57,
+  "7": 12
+ },
+ "avgClearYear": 5.81,
+ "avgActivities": 23.2,
+ "avgDecisions": 119.6,
+ "avgBattleTurns": 171,
+ "avgPromotionLosses": 0.63,
+ "avgYearOfRank": [
+  1.11,
+  2.22,
+  3.29,
+  4.34,
+  5.81
+ ],
+ "fieldWinRate": 0.963,
+ "stealSuccessRate": 0.773,
+ "silphDone": 41,
+ "redMedal": 9,
+ "legendCaught": 60,
+ "ashDone": 79,
+ "handsomeDone": 69,
+ "avgFinalMoney": 17256,
+ "eventTotals": {
+  "ordinary": 741,
+  "blackMarket": 279,
+  "police": 284,
+  "meowthBalloon": 79,
+  "ash": 79,
+  "coworker": 252,
+  "coworkerTraining": 244,
+  "warehouse": 96,
+  "handsome": 69,
+  "burnedTower": 66,
+  "silph": 42,
+  "legendBattle": 60,
+  "red": 33
+ },
+ "notCleared": []
+}
+
+전투 유형:계급[:사건]        승/패/무   평균 아군Lv  적 선두Lv  평균 턴
+event:A급:ash                 W7 L0 D0           23.7       33.1      2.6
+event:A급:handsome            W21 L0 D0          24.0       22.6      3.3
+event:A급:legendBattle        W25 L0 D0          24.0       32.0      6.9
+event:A급:police              W59 L0 D0          23.6       21.8      1.3
+event:A급:silph               W14 L0 D0          23.7       20.5      3.3
+event:B급:ash                 W10 L4 D0          19.8       26.9      4.1
+event:B급:handsome            W6 L0 D0           21.2       20.2      3.0
+event:B급:police              W51 L0 D0          20.8       17.7      1.4
+event:B급:silph               W25 L1 D0          22.0       20.5      3.5
+event:C급:ash                 W17 L10 D0         15.4       20.8      5.1
+event:C급:handsome            W0 L1 D0           18.0       17.0     10.0
+event:C급:police              W38 L2 D0          16.3       13.8      1.8
+event:D급:ash                 W9 L16 D0          10.8       14.4      4.4
+event:D급:police              W35 L3 D0          10.5        8.9      2.6
+event:S급:ash                 W6 L0 D0           31.3       40.0      2.8
+event:S급:handsome            W41 L0 D0          30.0       25.8      2.9
+event:S급:legendBattle        W35 L0 D0          30.6       32.0      3.4
+event:S급:police              W96 L0 D0          31.2       27.1      1.1
+event:S급:red                 W9 L24 D0          31.6       48.0     10.5
+event:S급:silph               W44 L0 D0          34.0       20.5      1.8
+field:A급                     W408 L2 D2         23.1       21.5      7.0
+field:B급                     W319 L10 D2        20.0       16.9      6.9
+field:C급                     W216 L9 D2         14.8       11.8      5.4
+field:D급                     W180 L28 D0         9.2        6.3      3.1
+field:S급                     W309 L0 D0         32.1       28.4      6.0
+promotion:A급                 W100 L3 D1         25.3       30.0     12.0
+promotion:B급                 W100 L5 D0         22.0       20.0      5.2
+promotion:C급                 W100 L6 D1         18.2       15.0      5.6
+promotion:D급                 W100 L0 D0         12.9       10.0      2.0
+promotion:S급                 W100 L47 D0        33.1       37.0     16.5

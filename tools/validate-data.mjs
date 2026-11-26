@@ -34,6 +34,19 @@ for (const sp of SPECIES.values()) {
   spriteSets[sp.sprite?.set] = (spriteSets[sp.sprite?.set] || 0) + 1;
 }
 
+// 2-1) 진화(레벨 진화): 대상은 1~251, 레벨 1~100, 대상 종이 실제로 존재
+let evoCount = 0;
+let branchCount = 0;
+for (const sp of SPECIES.values()) {
+  const e = sp.evolution;
+  if (e === undefined) { problems.push(`#${sp.id} evolution 필드 없음 (tools/build-evolutions.mjs 실행 필요)`); continue; }
+  if (!e) continue;
+  evoCount++;
+  if (e.targets.length > 1) branchCount++;
+  if (!(e.level >= 1 && e.level <= 100)) problems.push(`#${sp.id} 진화 레벨 이상 ${e.level}`);
+  for (const t of e.targets) if (!SPECIES.has(t) || t > 251) problems.push(`#${sp.id} 진화 대상 ${t} 없음`);
+}
+
 // 3) 기술: 전체 카탈로그와 장착 가능 기술
 const moveList = Object.values(MOVES);
 const usable = moveList.filter((m) => m.usable);
@@ -61,6 +74,7 @@ const noMoves = [...SPECIES.values()].filter((s) => !canBattle(s.id, 50)).map((s
 
 console.log(`포켓몬 ${SPECIES.size}종 (ID 1~251) · 스프라이트 세트 ${JSON.stringify(spriteSets)}`);
 console.log(`기술 카탈로그 ${moveList.length}개 (PokéAPI 목록 count ${sources.data.moveListCount}) · 전투 장착 가능 ${usable.length}개 · 제외 ${moveList.length - usable.length}개`);
+console.log(`레벨 진화 ${evoCount}종 (갈래 진화 ${branchCount}종)`);
 console.log(`전체 습득 기록 ${fullLearnEntries}건 · 타입 ${types.length}종 상성표`);
 console.log(`현장 출현표: ${ENCOUNTERS.field.ranks.map((r) => `${r.rank} ${r.common.length}+희귀${r.rare.length}`).join(' · ')}`);
 console.log(`구현 기술이 없어 전투에 나오지 않는 종: ${noMoves.join(', ') || '없음'}`);

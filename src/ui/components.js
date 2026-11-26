@@ -63,7 +63,8 @@ export function moveLine(moveId) {
 }
 
 export function lines(list) {
-  return `<ul class="lines">${(list || []).map((l) => `<li class="${l.startsWith('  ') ? 'indent' : ''}">${esc(l.trim())}</li>`).join('')}</ul>`;
+  const cls = (l) => (l.includes('진화했다') ? 'evo' : l.startsWith('  ') ? 'indent' : '');
+  return `<ul class="lines">${(list || []).map((l) => `<li class="${cls(l)}">${l.includes('진화했다') ? '✨ ' : ''}${esc(l.trim())}</li>`).join('')}</ul>`;
 }
 
 export function toast(message) {

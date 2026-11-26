@@ -78,6 +78,7 @@ img.pixel { image-rendering: pixelated; image-rendering: crisp-edges; }
 .lines { margin: 8px 0 0; padding: 0; list-style: none; }
 .lines li { padding: 3px 0; }
 .lines li.indent { padding-left: 14px; color: var(--sub); }
+.lines li.evo { padding-left: 14px; color: var(--red-dark); font-weight: 700; }
 
 /* 계급 진행 (Kickru의 커리어 여정 표시에서 가져온 아이디어) */
 .journey { position: relative; display: flex; justify-content: space-between; margin: 10px 4px 2px; }

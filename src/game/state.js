@@ -10,7 +10,7 @@
 // ============================================================
 import { STARTER_IDS, SPECIES, MOVES, getSpecies, getMove } from './data.js';
 import { createRng } from './rng.js';
-import { createMon, levelUp } from './party.js';
+import { createMon, levelUp, growthLines } from './party.js';
 import { createBattle, submitTurn, playerHpList } from './battle.js';
 import { rollSteal } from './steal.js';
 import {
@@ -121,9 +121,10 @@ const HANDLERS = {
     const lines = ['합동 훈련: 파티 전원 레벨 +2'];
     for (const mon of d.party) {
       const before = calculatePokemonPower(mon);
-      const learned = levelUp(mon, 2);
-      lines.push(`${getSpecies(mon.speciesId).name} Lv.${mon.level} (전투력 ${before} → ${calculatePokemonPower(mon)})`);
-      for (const m of learned) lines.push(`  새 기술 ${m}을(를) 배웠다!`);
+      const name = getSpecies(mon.speciesId).name;
+      const grown = levelUp(mon, 2, d.rng);
+      lines.push(`${name} Lv.${mon.level} (전투력 ${before} → ${calculatePokemonPower(mon)})`);
+      lines.push(...growthLines(grown));
     }
     d.lastActivity = { type: 'train', title: '합동 훈련', lines };
     startEvent(d);
@@ -307,9 +308,10 @@ function onBattleOver(d) {
       d.wanted = Math.min(100, d.wanted + FIELD_WIN_WANTED);
       const lines = [`승리 보상 +${FIELD_WIN_MONEY}원 · 수배도 +${FIELD_WIN_WANTED}`];
       for (const mon of d.party) {
-        const learned = levelUp(mon, 1);
-        lines.push(`${getSpecies(mon.speciesId).name} Lv.${mon.level}`);
-        for (const m of learned) lines.push(`  새 기술 ${m}을(를) 배웠다!`);
+        const name = getSpecies(mon.speciesId).name;
+        const grown = levelUp(mon, 1, d.rng);
+        lines.push(`${name} Lv.${mon.level}`);
+        lines.push(...growthLines(grown));
       }
       lines.push(`아군 잔여 HP ${(steal.x * 100).toFixed(1)}% · 강탈 확률 ${(steal.p * 100).toFixed(2)}% · 난수 ${steal.r.toFixed(3)} → ${steal.success ? '강탈 성공!' : '강탈 실패'}`);
       b.result.lines = lines;
