@@ -3,21 +3,23 @@
 《로켓단: 말단에서 보스까지》 수행평가 미니판에서 게임 결과를 정하는 9개 알고리즘을 정리한 문서입니다.
 각 알고리즘마다 **설계 담당, 파일과 함수, 입력 → 처리 → 출력, 게임에서 호출되는 위치, 테스트 결과**를 적었습니다.
 
-- 설계 기준: `로켓단_말단에서_보스까지_GDD_v3.pdf` (31쪽)
+- 설계 기준: 제출한 「알고리즘 설계 프로젝트 보고서」(D·F·G의 파일·함수·처리 순서) → 세부 수치는 `로켓단_말단에서_보스까지_GDD_v3.pdf` (31쪽)
+- 2026-11-26 보고서 기준 정렬: D·G는 `js/rules.js`, F는 `js/events.js`로 옮기고 보고서에 적힌 함수 이름을 씁니다. 수정 전후 비교는 [docs/REPORT-ALIGNMENT.md](docs/REPORT-ALIGNMENT.md)
 - 담당 표기는 GDD 4·29쪽의 **설계 분담**입니다. 코드를 누가 작성했는지는 [README의 작성 주체](README.md#코드-작성-주체-정직-표기)를 보세요.
-- 테스트 결과는 `npm test` 실제 실행 결과입니다(62개 중 62개 통과). 자세한 기록은 [docs/TEST_REPORT.md](docs/TEST_REPORT.md)에 있습니다.
+- 테스트 결과는 `npm test` 실제 실행 결과입니다(78개 중 78개 통과). 자세한 기록은 [docs/TEST_REPORT.md](docs/TEST_REPORT.md)에 있습니다.
 
 | | 알고리즘 | 설계 담당 | 파일 | 테스트 |
 |---|---|---|---|---|
 | A | 턴제 배틀 | 친구 | `src/game/battle.js` | `tests/A-battle.test.mjs` (13개) |
 | B | 전투 AI (그리디) | 친구 | `src/game/battleAI.js` | `tests/B-battleAI.test.mjs` (6개) |
 | C | 강탈 성공 확률 | 친구 | `src/game/steal.js` | `tests/C-steal.test.mjs` (6개) |
-| D | 포켓몬 가치 평가 | 사용자 | `src/game/value.js` | `tests/D-value.test.mjs` (5개) |
+| D | 포켓몬 전투력 평가 | 사용자 | `js/rules.js` | `tests/D-rules.test.mjs` (5개), `tests/D-report.test.mjs` (3개) |
 | E | 판매·헌납·영입 / 최솟값 탐색 | 친구 (+판매 추가) | `src/game/disposal.js` | `tests/E-disposal.test.mjs` (7개) |
-| F | 가중 랜덤 이벤트 (룰렛 휠) | 사용자 | `src/game/events.js` | `tests/F-events.test.mjs` (8개) |
-| G | 승진 판정 | 사용자 | `src/game/promotion.js` | `tests/G-promotion.test.mjs` (6개) |
+| F | 가중 랜덤 이벤트 (룰렛 휠) | 사용자 | `js/events.js` | `tests/F-events.test.mjs` (8개), `tests/F-report.test.mjs` (5개) |
+| G | 연말 승진 판정 | 사용자 | `js/rules.js` | `tests/G-promotion.test.mjs` (6개), `tests/G-report.test.mjs` (4개) |
 | H | 랭킹 정렬 | 사용자 | `src/game/ranking.js` | `tests/H-ranking.test.mjs` (4개) |
 | I | 게임 상태 관리 | 사용자 | `src/game/state.js`, `src/game/storage.js` | `tests/I-state.test.mjs` (7개) |
+| 전체 | 게임 흐름 | — | `src/game/state.js` (dispatch) | `tests/flow.test.mjs` (4개) |
 
 알고리즘을 잇는 순서(GDD 29쪽):
 `A가 매 턴 B 호출 → 일반전 승리만 C → D → E → I가 F로 이동 → 4회 뒤 G → 비주기 승리 시 H`
@@ -134,27 +136,36 @@
 
 ---
 
-## D. 포켓몬 가치 평가 — `src/game/value.js`
+## D. 포켓몬 전투력 평가 — `js/rules.js`
 
 **입력**: 종족값(HP·공격·방어·스피드), 현재 레벨
-**출력**: `{ base, power, score, price, fame }`
+**출력**: 전투력 정수 (경제 환산 시 `{ base, power, score, price, fame }`)
 
 **처리**
 
-- 기본 점수 = HP + 공격 × 2 + 방어 + 스피드
-- power = ⌊기본 점수 × 레벨 ÷ 50⌋, score = power
-- price = score × 20원, fame(공적도) = 반올림(score ÷ 5)
-- `partyPower`: 개체마다 power(이미 내림된 정수)를 구해 **더합니다**. 일괄 내림하지 않습니다.
+- `baseScore(base)`: 기본 점수 = HP + 공격 × 2 + 방어 + 스피드
+- `calculatePokemonPower(pokemon)`: 한 마리 전투력 = ⌊기본 점수 × 현재 레벨 ÷ 50⌋
+- `calculatePartyPower(party)`: 파티원마다 `calculatePokemonPower()`로 구한 점수를 **더합니다**. 일괄 내림하지 않습니다.
+- `evaluatePokemon(speciesId, level)`: score = power, price = score × 20원, fame(공적도) = 반올림(score ÷ 5)
 - 현재 HP·남은 기술과 무관하므로, 같은 종·레벨이면 언제나 같은 값입니다.
+- 전투력 계산식은 이 파일 한 곳에만 있습니다.
 
-**게임에서 호출되는 곳**: E(판매 금액·헌납 공적·교체 비교), G(파티 전투력), 화면(파티 카드, 전리품 미리보기)
+**게임에서 호출되는 곳**
 
-**테스트 (5개 통과)**
+- 가치 평가: `evaluatePokemon`(판매·헌납 금액)
+- 파티 전투력 표시: 본부·파티 화면 → `checkPromotion` / `calculatePartyPower`
+- 영입·교체 판단: `disposal.js`의 `findLowestScoreIndex` → `calculatePokemonPower`, `previewLoot` → `calculatePartyPower`
+- 연말 승진 자격: `checkPromotion` → `calculatePartyPower`
+
+**보고서 사례 (2쪽)**: Lv.10 꼬렛 = ⌊249 × 10 ÷ 50⌋ = **49**, Lv.10 또가스 = ⌊300 × 10 ÷ 50⌋ = **60**, 꼬렛 + 또가스 = **109** (D급 기준 100 이상), 꼬렛 + 꼬렛 = **98** (도전 불가)
+
+**테스트 (8개 통과)**: `D-rules` 5개 + `D-report` 3개
 
 - Lv.10 꼬렛 기본 점수 249 → **49**
 - GDD 12쪽 표: 아보 50 · 또가스 60 · 나옹 51 · 주뱃 44
 - Lv.20 꼬렛 99 · Lv.8 꼬렛 39 · 또가스 Lv.10 price 1200 / fame 12
 - 49 + 49 = 98(일괄 내림이면 99가 되어 다름) · 49 + 60 = 109
+- 보고서 함수 `calculatePokemonPower` 49·60, `calculatePartyPower` 109·98, 같은 값이 가치 평가·교체 판단·승진 판정에 쓰임
 
 ---
 
@@ -188,20 +199,26 @@
 
 ---
 
-## F. 가중 랜덤 이벤트 (룰렛 휠) — `src/game/events.js`
+## F. 가중 랜덤 이벤트 (룰렛 휠) — `js/events.js`의 `selectEvent()`
 
 **입력**: 게임 상태(계급·수배도·사건 진행 기록·예약 목록), 난수 상태
 **출력**: `{ eventId, source: 'reserved' | 'roulette', candidates, total, target }`
 
-**처리**
+**처리** (`selectEvent`, 보고서 2쪽 순서)
 
-1. `refreshUnlocks`: 조건이 충족된 연속 사건(실프: B급 이상 + 헌납 3회 / 레드: 실프 완료 + S급)을 예약 목록에 올립니다.
-2. `takeReservation`: 가능 활동 번호 ≤ 현재 활동 번호인 예약 중 **가장 먼저 등록한 것** 하나를 꺼냅니다.
-3. 예약이 없으면 `eventCandidates`로 등장 조건을 만족하는 사건만 후보로 만듭니다.
-4. `rouletteSelect`(직접 구현한 룰렛 휠)
+1. 활동 종료: `state.js`가 활동 1회가 끝날 때마다 한 번 호출합니다.
+2. 실행 가능한 예약 확인 — `takeReservation`: 가능 활동 번호 ≤ 현재 활동 번호인 예약 중 **가장 먼저 등록한 것**
+3. 예약이 있으면 그 사건을 먼저 실행합니다. 이때 추첨 난수는 쓰지 않습니다.
+4. 예약이 없으면 일반 후보를 구성합니다 — `eventCandidates`
+5. 계급·완료 기록 검사: 각 사건의 등장 조건(예: 지하 창고는 B급 이상, 나옹 열기구는 지우 사건 미완료·미예약)
+6. 후보별 가중치 계산 (경찰 수색 = 5 + ⌊수배도 ÷ 5⌋)
+7. 가중 랜덤 추첨 — `rouletteSelect`(직접 구현한 룰렛 휠)
    1. 가중치 합 W를 반복문으로 구합니다.
    2. target = r × W를 정합니다(0 ≤ target < W).
    3. 앞에서부터 누적합을 더하다가 **누적합 > target**이 되는 첫 사건을 고릅니다.
+8. 선택된 사건을 돌려주면 `state.js`가 사건 화면으로 실행합니다.
+
+끝으로 `refreshUnlocks`가 조건이 충족된 연속 사건(실프: B급 이상 + 헌납 3회 / 레드: 실프 완료 + S급)을 **다음 활동 뒤**로 예약합니다.
 
 | 사건 | 가중치 | 등장 조건 |
 |---|---|---|
@@ -218,10 +235,13 @@
 - 그해 마지막 활동에서 생긴 예약은 다음 해로 이어집니다(활동 번호가 해를 넘어 계속 증가하기 때문).
 - 사건 속 배틀이나 보상은 F를 다시 호출하지 않습니다.
 
-**게임에서 호출되는 곳**: `state.js`의 `startEvent`(활동 1회당 한 번), `startNewYear`(→ `registerRetries`: "다음에 도전"한 실프·레드를 새해 첫 활동 뒤에 다시 예약)
+**게임에서 호출되는 곳**: `state.js`의 `startEvent` → `selectEvent`(활동 1회당 한 번), `startNewYear`(→ `registerRetries`: "다음에 도전"한 실프·레드를 새해 첫 활동 뒤에 다시 예약)
 
-**테스트 (8개 통과)**
+**보고서 사례 (2쪽)**: 초반 후보 5개를 균등하게 뽑으면 경찰 수색은 항상 20%입니다. 가중 추첨이면 수배도 0일 때 5 ÷ 80 = 6.25%, 수배도 100일 때 25 ÷ 100 = 25%입니다. 나옹 열기구 수리를 도우면 다음 활동 뒤 지우 사건이 예약됩니다.
 
+**테스트 (13개 통과)**: `F-events` 8개 + `F-report` 5개
+
+- 보고서 비교 예시 20% / 6.25% / 25% · `selectEvent` 4만 회 빈도 · 예약 우선(난수 미소비) · 열기구 → 지우 예약·실행 · 봇 60판에서 완료한 일회성 사건 재발생 0건
 - 누적합 경계: target 40이면 2번째 사건(누적 40은 40보다 크지 않음)
 - 10만 회 빈도가 이론값 ±1%p 이내
 - GDD 14쪽: 초기 후보 합 80, 경찰 6.25%, 수배도 100이면 25/100
@@ -231,18 +251,18 @@
 
 ---
 
-## G. 승진 판정 — `src/game/promotion.js`
+## G. 연말 승진 판정 — `js/rules.js`의 `checkPromotion()` · `applyPromotionResult()`
 
-**입력**: 현재 계급 번호, 파티
-**출력**: `{ power, required, eligible, shortfall, trainerKey, isFinal, contributions }`
+**입력**: 현재 계급 번호, 파티 / 승진전 결과
+**출력**: `{ power, required, eligible, shortfall, trainerKey, isFinal, contributions }` / 바뀐 계급
 
 **처리**
 
-- 파티 전투력은 D의 `partyPower`로 구합니다.
-- `promotionCheck(rank, power)`: 현재 계급의 기준표 한 줄을 찾아 power ≥ 기준이면 도전 자격, 아니면 부족한 점수를 돌려줍니다.
-- 기준을 넘어도 **자동 승진하지 않습니다**. 승진전(A·B)에서 이겨야 한 단계 오릅니다.
-- 패배·무승부면 계급을 유지합니다. 승진전은 한 해에 한 번만 열립니다(`promotionTriedYear`).
-- 공적도와 자금은 심사에 들어가지 않습니다.
+- 한 해에 활동을 네 번 하고, 네 번째 활동의 사건까지 끝나면 심사합니다.
+- `checkPromotion(rank, party)`: 파티원별 D 점수를 `calculatePartyPower`로 합산하고, `meetsRequirement`로 현재 계급의 기준표 한 줄과 비교합니다. 기준 이상이면 '승진전 시작' 버튼이 열리고, 미달이면 부족한 점수를 보여 줍니다.
+- 기준을 넘어도 **자동 승진하지 않습니다**. 승진전(A·B)을 치러야 합니다.
+- `applyPromotionResult(state, outcome)`: 승리하면 한 계급 상승, 패배·무승부면 유지합니다. 비주기 승리면 그해를 클리어 연차로 고정하고 엔딩 상태가 됩니다.
+- 승진전은 한 해에 한 번만 열립니다(`promotionTriedYear`). 공적도와 자금은 심사에 들어가지 않습니다.
 
 | 현재 계급 | 정원 | 기준 | 승진전 상대 |
 |---|---|---|---|
@@ -252,9 +272,11 @@
 | A급 지부 간부 | 6 | 750 | 아폴로 · 또가스 Lv.30 + 레트라 Lv.28 (보스형) |
 | S급 최고 간부 | 6 | 1200 | 비주기 · 니드킹 → 레트라 → 골뱃 (보스형, 레벨은 [밸런스 조정](docs/DESIGN_NOTES.md#3-밸런스-조정-알고리즘-변경-아님) 참고) |
 
-**게임에서 호출되는 곳**: `state.js`의 `finishActivity`(4번째 사건 뒤 → `review` 화면), `promotionBattle`, `onBattleOver`(승진전 결과 반영, 비주기 승리 시 그해를 클리어 연차로 고정하고 엔딩)
+**게임에서 호출되는 곳**: `state.js`의 `finishActivity` → `checkPromotion`(4번째 사건 뒤 → `review` 화면), `promotionBattle`(자격 확인), `onBattleOver` → `applyPromotionResult`(승진전 결과 반영)
 
-**테스트 (6개 통과)**: **99점 불가(1점 부족) · 100점 도전 가능** · 기준 100/225/400/750/1200 경계 · 실제 파티(Lv.20 꼬렛 99점 / 꼬렛+나옹 100점) · 미달 시 버튼 거부 · 자동 승진 없음과 한 해 한 번 · 패배 시 계급 유지
+**보고서 사례 (2쪽)**: 꼬렛 49 + 또가스 60 = 109 ≥ 100 → 승진전 해금 / 꼬렛 49 + 꼬렛 49 = 98 → 도전 불가
+
+**테스트 (10개 통과)**: `G-promotion` 6개 + `G-report` 4개(활동 4회 후 심사, `applyPromotionResult` 승·패·무·엔딩, 실제 비주기전 승리 → 엔딩). **99점 불가(1점 부족) · 100점 도전 가능** · 기준 100/225/400/750/1200 경계 · 실제 파티(Lv.20 꼬렛 99점 / 꼬렛+나옹 100점) · 미달 시 버튼 거부 · 자동 승진 없음과 한 해 한 번 · 패배 시 계급 유지
 
 ---
 

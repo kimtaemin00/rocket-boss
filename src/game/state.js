@@ -13,12 +13,11 @@ import { createRng } from './rng.js';
 import { createMon, levelUp } from './party.js';
 import { createBattle, submitTurn, playerHpList } from './battle.js';
 import { rollSteal } from './steal.js';
-import { evaluate } from './value.js';
 import {
   previewLoot, applySell, applyDonate, applyRecruitEmpty, applyRecruitReplace, findLowestScoreIndex, capacityFor,
 } from './disposal.js';
-import { EVENTS, drawEvent, registerRetries } from './events.js';
-import { RANKS, FINAL_RANK, reviewPromotion } from './promotion.js';
+import { EVENTS, selectEvent, registerRetries } from '../../js/events.js';
+import { RANKS, FINAL_RANK, calculatePokemonPower, checkPromotion, applyPromotionResult } from '../../js/rules.js';
 import { buildFieldEncounter, teamFrom, trainerSpec } from './encounter.js';
 
 export const SCHEMA_VERSION = 1;
@@ -121,9 +120,9 @@ const HANDLERS = {
     startActivity(d);
     const lines = ['합동 훈련: 파티 전원 레벨 +2'];
     for (const mon of d.party) {
-      const before = evaluate(mon.speciesId, mon.level).power;
+      const before = calculatePokemonPower(mon);
       const learned = levelUp(mon, 2);
-      lines.push(`${getSpecies(mon.speciesId).name} Lv.${mon.level} (전투력 ${before} → ${evaluate(mon.speciesId, mon.level).power})`);
+      lines.push(`${getSpecies(mon.speciesId).name} Lv.${mon.level} (전투력 ${before} → ${calculatePokemonPower(mon)})`);
       for (const m of learned) lines.push(`  새 기술 ${m}을(를) 배웠다!`);
     }
     d.lastActivity = { type: 'train', title: '합동 훈련', lines };
@@ -333,18 +332,14 @@ function onBattleOver(d) {
     return;
   }
   if (b.kind === 'promotion') {
-    if (outcome === 'win') {
-      const from = RANKS[d.rank].name;
-      d.rank += 1;
-      b.result.lines = [`승진전 승리! ${from} → ${RANKS[d.rank].name}`, `파티 정원 ${capacityFor(d.rank)}마리`];
-      if (d.rank === FINAL_RANK) {
-        d.ended = true;
-        d.clearYear = d.year;
-        d.endingRecord = buildRecord(d);
-        b.result.lines = ['비주기를 쓰러뜨렸다! 로켓단 총수에 취임했다!'];
-      }
+    // G: 승진전 결과 반영은 js/rules.js의 applyPromotionResult()가 한다 (승리 +1계급 / 패배·무승부 유지 / 비주기 승리 엔딩)
+    const r = applyPromotionResult(d, outcome);
+    if (r.isFinal) {
+      d.endingRecord = buildRecord(d); // H 랭킹 등록용 기록
+      b.result.lines = ['비주기를 쓰러뜨렸다! 로켓단 총수에 취임했다!'];
+    } else if (r.promoted) {
+      b.result.lines = [`승진전 승리! ${RANKS[r.from].name} → ${RANKS[r.to].name}`, `파티 정원 ${capacityFor(r.to)}마리`];
     } else {
-      d.stats.promotionLosses += 1;
       b.result.lines = [`승진전 ${outcome === 'lose' ? '패배' : '무승부'}. ${RANKS[d.rank].name} 유지.`];
     }
   }
@@ -365,16 +360,18 @@ function finishLoot(d, lines, how) {
   startEvent(d);
 }
 
+/** 활동 1회가 끝날 때마다 한 번: F(js/events.js의 selectEvent)로 사건 하나를 정해 사건 화면으로 */
 function startEvent(d) {
-  const draw = drawEvent(d, d.rng);
+  const draw = selectEvent(d, d.rng);
   d.event = { id: draw.eventId, source: draw.source, stage: 'choice', data: {}, result: null, notice: null, draw };
   d.stats.events[draw.eventId] = (d.stats.events[draw.eventId] || 0) + 1;
   d.screen = 'event';
 }
 
+/** 사건 처리 완료 → 네 번째 활동의 사건까지 끝났으면 G(js/rules.js의 checkPromotion) 연말 심사 */
 function finishActivity(d) {
   if (d.yearActs >= ACTS_PER_YEAR) {
-    d.review = reviewPromotion(d.rank, d.party);
+    d.review = checkPromotion(d.rank, d.party);
     d.screen = 'review';
   } else {
     d.screen = 'base';

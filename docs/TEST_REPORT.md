@@ -7,14 +7,16 @@
 
 ## 1. 자동 테스트 — `npm test`
 
-결과: **62개 중 62개 통과, 실패 0**. 테스트는 모두 실제 게임 함수(`src/game/*.js`)를 import 해서 검사합니다.
+결과(2026-11-24): **62개 중 62개 통과, 실패 0**. 테스트는 모두 실제 게임 함수를 import 해서 검사합니다.
+
+> **2026-11-26 갱신**: 제출 보고서 기준 정렬 후 **78개 중 78개 통과**입니다. D·G는 `js/rules.js`, F는 `js/events.js`로 옮겼고, 보고서 기준 테스트 16개를 추가했습니다. 자세한 내용은 [REPORT-ALIGNMENT.md](REPORT-ALIGNMENT.md)에 있습니다. 같은 시드의 시뮬레이션 200판 결과는 정렬 전과 동일합니다.
 
 | 파일 | 개수 | 지시서의 필수 확인 항목 |
 |---|---|---|
 | `tests/A-battle.test.mjs` | 13 | 같은 레벨에서 타입 상성에 따라 피해가 달라지는가 → A-3 통과 |
 | `tests/B-battleAI.test.mjs` | 6 | 예상 피해가 가장 높은 기술을 고르는가 → B-1·B-2 통과 (GDD 10쪽 수치와 일치) |
 | `tests/C-steal.test.mjs` | 6 | HP 50%일 때 강탈 확률 55%인가 → C-1 통과 |
-| `tests/D-value.test.mjs` | 5 | Lv.10 꼬렛 전투력 49인가 → D-1 통과 |
+| `tests/D-rules.test.mjs` (구 D-value) | 5 | Lv.10 꼬렛 전투력 49인가 → D-1 통과 |
 | `tests/E-disposal.test.mjs` | 7 | 정원이 찼을 때 최저 score를 찾는가 → E-1·E-5 통과 |
 | `tests/F-events.test.mjs` | 8 | 가중치가 큰 사건이 더 자주 나오는가 → F-2 통과 (10만 회, 오차 1%p 이내) |
 | `tests/G-promotion.test.mjs` | 6 | 99점 불가, 100점 도전 가능한가 → G-1 통과 |

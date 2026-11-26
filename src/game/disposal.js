@@ -10,7 +10,7 @@
 // 출력: 바뀐 상태와 화면에 보여줄 변화량
 // 이 파일의 apply 함수들은 "복사된 상태(draft)"를 직접 고친다. 원본 보호는 state.js(I)가 맡는다.
 // ============================================================
-import { evaluate, partyPower } from './value.js';
+import { evaluatePokemon, calculatePokemonPower, calculatePartyPower } from '../../js/rules.js';
 
 export const ABSOLUTE_MAX_PARTY = 6;
 export const CAPACITY_BY_RANK = [2, 3, 4, 6, 6, 6]; // D, C, B, A, S, 총수
@@ -23,9 +23,10 @@ export function capacityFor(rankIndex) {
 export function findLowestScoreIndex(party) {
   if (party.length === 0) return -1;
   let low = 0;
-  let lowScore = evaluate(party[0].speciesId, party[0].level).score;
+  // score = D 전투력 (js/rules.js의 calculatePokemonPower)
+  let lowScore = calculatePokemonPower(party[0]);
   for (let i = 1; i < party.length; i++) {
-    const s = evaluate(party[i].speciesId, party[i].level).score;
+    const s = calculatePokemonPower(party[i]);
     if (s < lowScore) {
       low = i;
       lowScore = s;
@@ -36,10 +37,10 @@ export function findLowestScoreIndex(party) {
 
 /** 세 가지 처리 결과 미리보기 (화면 표시용, 상태를 바꾸지 않음) */
 export function previewLoot(state, candidate) {
-  const v = evaluate(candidate.speciesId, candidate.level);
+  const v = evaluatePokemon(candidate.speciesId, candidate.level);
   const cap = capacityFor(state.rank);
   const full = state.party.length >= cap;
-  const before = partyPower(state.party);
+  const before = calculatePartyPower(state.party);
   const preview = {
     value: v,
     sell: { money: Math.floor(v.price * 1.5) },
@@ -49,7 +50,7 @@ export function previewLoot(state, candidate) {
   if (full) {
     const idx = findLowestScoreIndex(state.party);
     const old = state.party[idx];
-    const ov = evaluate(old.speciesId, old.level);
+    const ov = evaluatePokemon(old.speciesId, old.level);
     preview.recruit.replaceIndex = idx;
     preview.recruit.replaceUid = old.uid;
     preview.recruit.oldValue = ov;
@@ -60,13 +61,13 @@ export function previewLoot(state, candidate) {
 }
 
 export function applySell(draft, candidate) {
-  const money = Math.floor(evaluate(candidate.speciesId, candidate.level).price * 1.5);
+  const money = Math.floor(evaluatePokemon(candidate.speciesId, candidate.level).price * 1.5);
   draft.money += money;
   return { money };
 }
 
 export function applyDonate(draft, candidate) {
-  const v = evaluate(candidate.speciesId, candidate.level);
+  const v = evaluatePokemon(candidate.speciesId, candidate.level);
   draft.money += v.price;
   draft.fame += v.fame;
   draft.donations += 1;
@@ -77,15 +78,15 @@ export function applyDonate(draft, candidate) {
 export function applyRecruitEmpty(draft, newMon) {
   if (draft.party.length >= capacityFor(draft.rank)) return null;
   draft.party.push(newMon);
-  return { added: newMon.uid, power: partyPower(draft.party) };
+  return { added: newMon.uid, power: calculatePartyPower(draft.party) };
 }
 
 /** 정원 도달 시 교체 승인: replaceIndex 위치의 개체를 방출하고 같은 슬롯에 새 개체 */
 export function applyRecruitReplace(draft, newMon, replaceIndex) {
   const old = draft.party[replaceIndex];
   if (!old) throw new Error('교체할 슬롯이 없다');
-  const refund = Math.floor(evaluate(old.speciesId, old.level).price * 0.5);
+  const refund = Math.floor(evaluatePokemon(old.speciesId, old.level).price * 0.5);
   draft.party[replaceIndex] = newMon;
   draft.money += refund;
-  return { released: old, refund, power: partyPower(draft.party) };
+  return { released: old, refund, power: calculatePartyPower(draft.party) };
 }

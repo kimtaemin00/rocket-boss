@@ -1,7 +1,6 @@
 // 화면 공용 부품
 import { getSpecies, getMove, typeName } from '../game/data.js';
-import { RANKS } from '../game/promotion.js';
-import { evaluate } from '../game/value.js';
+import { RANKS, evaluatePokemon } from '../../js/rules.js';
 
 export const TYPE_COLORS = {
   normal: '#9a9a7c', fire: '#ee7f30', water: '#5d8de9', electric: '#e8c11d', grass: '#6cbd46', ice: '#79cfcf',
@@ -45,7 +44,7 @@ export function journey(rank) {
 
 export function monRow(mon, opts = {}) {
   const sp = getSpecies(mon.speciesId);
-  const v = evaluate(mon.speciesId, mon.level);
+  const v = evaluatePokemon(mon.speciesId, mon.level);
   return `<div class="mon ${opts.highlight ? 'low' : ''}">
     ${monImg(mon.speciesId, 'front')}
     <div><div class="nm">${esc(sp.name)} <span class="muted small">Lv.${mon.level}</span></div>

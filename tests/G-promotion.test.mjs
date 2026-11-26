@@ -1,26 +1,26 @@
-// G · 승진 판정 테스트 (src/game/promotion.js + state.js 연결)
+// G · 연말 승진 판정 테스트 (js/rules.js: checkPromotion · applyPromotionResult + state.js 연결)
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { RANKS, promotionCheck, reviewPromotion } from '../src/game/promotion.js';
+import { RANKS, meetsRequirement, checkPromotion } from '../js/rules.js';
 import { createNewGame, dispatch } from '../src/game/state.js';
 
 test('G-1 전투력 99점은 승진 불가(1점 부족), 100점은 첫 승진전 도전 가능', () => {
-  assert.deepEqual(promotionCheck(0, 99), { required: 100, eligible: false, shortfall: 1 });
-  assert.deepEqual(promotionCheck(0, 100), { required: 100, eligible: true, shortfall: 0 });
+  assert.deepEqual(meetsRequirement(0, 99), { required: 100, eligible: false, shortfall: 1 });
+  assert.deepEqual(meetsRequirement(0, 100), { required: 100, eligible: true, shortfall: 0 });
 });
 
 test('G-2 계급별 기준 100 · 225 · 400 · 750 · 1200', () => {
   assert.deepEqual(RANKS.slice(0, 5).map((r) => r.required), [100, 225, 400, 750, 1200]);
   for (const [rank, req] of [[1, 225], [2, 400], [3, 750], [4, 1200]]) {
-    assert.equal(promotionCheck(rank, req - 1).eligible, false);
-    assert.equal(promotionCheck(rank, req).eligible, true);
+    assert.equal(meetsRequirement(rank, req - 1).eligible, false);
+    assert.equal(meetsRequirement(rank, req).eligible, true);
   }
 });
 
 test('G-3 실제 파티: 꼬렛 Lv.20(99점) 혼자면 미달, 꼬렛 Lv.10 + 나옹 Lv.10 (100점)이면 도전 가능', () => {
-  assert.equal(reviewPromotion(0, [{ speciesId: 19, level: 20 }]).power, 99);
-  assert.equal(reviewPromotion(0, [{ speciesId: 19, level: 20 }]).eligible, false);
-  const r = reviewPromotion(0, [{ speciesId: 19, level: 10 }, { speciesId: 52, level: 10 }]);
+  assert.equal(checkPromotion(0, [{ speciesId: 19, level: 20 }]).power, 99);
+  assert.equal(checkPromotion(0, [{ speciesId: 19, level: 20 }]).eligible, false);
+  const r = checkPromotion(0, [{ speciesId: 19, level: 10 }, { speciesId: 52, level: 10 }]);
   assert.equal(r.power, 100);
   assert.equal(r.eligible, true);
   assert.equal(r.trainerKey, 'seniorGrunt');
@@ -31,7 +31,7 @@ function reviewState(levels) {
   s.party = levels.map(([sp, lv], i) => ({ uid: `m${i}`, speciesId: sp, level: lv, moves: [33] }));
   s.screen = 'review';
   s.yearActs = 4;
-  s.review = reviewPromotion(0, s.party);
+  s.review = checkPromotion(0, s.party);
   return s;
 }
 
@@ -69,7 +69,7 @@ test('G-6 승진전 패배 시 현재 계급 유지', () => {
   s.rank = 0;
   // 강한 상대로 바꾸기 위해 S급 심사로 설정 (비주기)
   s.rank = 4;
-  s.review = { ...reviewPromotion(4, s.party), eligible: true };
+  s.review = { ...checkPromotion(4, s.party), eligible: true };
   let t = dispatch(s, { type: 'promotionBattle' }).state;
   let guard = 0;
   while (t.battle.phase !== 'over' && guard++ < 300) {

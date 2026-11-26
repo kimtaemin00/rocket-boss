@@ -3,8 +3,7 @@
 // 실행: node tools/simulate.mjs [판 수=100] [시작 시드=1]
 import { createNewGame, dispatch } from '../src/game/state.js';
 import { getSpecies } from '../src/game/data.js';
-import { partyPower } from '../src/game/value.js';
-import { RANKS } from '../src/game/promotion.js';
+import { calculatePartyPower, RANKS } from '../js/rules.js';
 import { botAction } from './bot.mjs';
 
 const GAMES = Number(process.argv[2] || 100);
@@ -39,7 +38,7 @@ function playOne(seed) {
     seed, cleared: s.screen === 'ending', year: s.clearYear ?? s.year, rank: s.rank, money: s.money, fame: s.fame,
     wanted: s.wanted, acts: s.actNo, decisions, battleTurns, rankYears,
     party: s.party.map((m) => `${getSpecies(m.speciesId).name}${m.level}`).join(' '),
-    power: partyPower(s.party), stats: s.stats, flags: s.flags, record: s.endingRecord,
+    power: calculatePartyPower(s.party), stats: s.stats, flags: s.flags, record: s.endingRecord,
   };
 }
 

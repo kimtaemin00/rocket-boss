@@ -1,7 +1,7 @@
-// F · 가중 랜덤 이벤트 테스트 (src/game/events.js)
+// F · 가중 랜덤 이벤트 테스트 (js/events.js: selectEvent · rouletteSelect · 예약)
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { rouletteSelect, eventCandidates, reserve, takeReservation, drawEvent, refreshUnlocks, registerRetries } from '../src/game/events.js';
+import { rouletteSelect, eventCandidates, reserve, takeReservation, selectEvent, refreshUnlocks, registerRetries } from '../js/events.js';
 import { createNewGame } from '../src/game/state.js';
 import { createRng, nextRandom } from '../src/game/rng.js';
 
@@ -63,7 +63,7 @@ test('F-6 예약이 있으면 룰렛 대신 예약 사건이 나온다', () => {
   const s = createNewGame(1);
   s.actNo = 5;
   reserve(s, 'ash', 5);
-  const d = drawEvent(s, s.rng);
+  const d = selectEvent(s, s.rng);
   assert.equal(d.eventId, 'ash');
   assert.equal(d.source, 'reserved');
 });

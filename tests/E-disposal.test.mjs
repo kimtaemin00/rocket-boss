@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { findLowestScoreIndex, capacityFor, applySell, applyDonate, applyRecruitReplace, previewLoot } from '../src/game/disposal.js';
 import { createNewGame, dispatch } from '../src/game/state.js';
-import { partyPower } from '../src/game/value.js';
+import { calculatePartyPower } from '../js/rules.js';
 
 const m = (speciesId, level, uid) => ({ uid, speciesId, level, moves: [] });
 
@@ -37,7 +37,7 @@ test('E-5 GDD 13쪽 예시: 꼬렛 49 + 나옹 51 가득 → 또가스 60 영입
   assert.equal(pv.recruit.refund, 490);
   const r = applyRecruitReplace(s, m(109, 10, 'c'), pv.recruit.replaceIndex);
   assert.equal(r.refund, 490);
-  assert.equal(partyPower(s.party), 111);
+  assert.equal(calculatePartyPower(s.party), 111);
   assert.equal(s.party[0].speciesId, 109, '같은 슬롯에 교체');
 });
 

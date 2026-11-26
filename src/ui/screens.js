@@ -1,10 +1,9 @@
 // 화면 그리기 (상태 → HTML). 계산은 하지 않고 game/ 모듈의 결과만 보여준다.
 import { STARTER_IDS, getSpecies, typeName } from '../game/data.js';
 import { calcStats } from '../game/battle.js';
-import { evaluate, partyPower } from '../game/value.js';
+import { evaluatePokemon, calculatePartyPower, RANKS, checkPromotion } from '../../js/rules.js';
 import { capacityFor, findLowestScoreIndex } from '../game/disposal.js';
-import { RANKS, reviewPromotion } from '../game/promotion.js';
-import { EVENTS } from '../game/events.js';
+import { EVENTS } from '../../js/events.js';
 import { lootPreview, ACTS_PER_YEAR } from '../game/state.js';
 import { trainerSpec } from '../game/encounter.js';
 import { sortRecords } from '../game/ranking.js';
@@ -71,7 +70,7 @@ export function renderStart(state, ui) {
   const sel = ui.starterSel;
   const sp = getSpecies(sel);
   const st = calcStats(sp.base, 8);
-  const v = evaluate(sel, 8);
+  const v = evaluatePokemon(sel, 8);
   const html = `<section class="card">
     <p class="eyebrow">입단 신청서</p><h2>함께할 포켓몬을 고르세요</h2>
     <p class="muted small">모두 Lv.8로 시작합니다. 이름은 기록에 남아요.</p>
@@ -79,7 +78,7 @@ export function renderStart(state, ui) {
     <input id="pname" class="text" maxlength="12" value="${esc(ui.nameInput)}" autocomplete="off">
     <div class="starters" style="margin-top:12px">${STARTER_IDS.map((id) => {
       const s = getSpecies(id);
-      return `<button class="starter" data-ui="starter:${id}" aria-pressed="${id === sel}">${monImg(id)}<b>${esc(s.name)}</b><br>${typeBadge(s.gameType)}<div class="small muted">전투력 ${evaluate(id, 8).power}</div></button>`;
+      return `<button class="starter" data-ui="starter:${id}" aria-pressed="${id === sel}">${monImg(id)}<b>${esc(s.name)}</b><br>${typeBadge(s.gameType)}<div class="small muted">전투력 ${evaluatePokemon(id, 8).power}</div></button>`;
     }).join('')}</div>
   </section>
   <section class="card">
@@ -99,7 +98,7 @@ export function renderStart(state, ui) {
 // ---------------- 본부 ----------------
 function nextHint(state) {
   const cap = capacityFor(state.rank);
-  const rv = reviewPromotion(state.rank, state.party);
+  const rv = checkPromotion(state.rank, state.party);
   if (state.rank >= 5) return '';
   if (state.party.length < cap) return `파티에 빈자리가 ${cap - state.party.length}개 있어요. 현장 작전에서 이기고 강탈하면 새 포켓몬을 얻을 수 있어요.`;
   if (!rv.eligible) return `승진 기준까지 ${rv.shortfall}점 남았어요. 합동 훈련은 파티 전원의 레벨을 +2 올려요.`;
@@ -108,7 +107,7 @@ function nextHint(state) {
 
 export function renderBase(state) {
   const cap = capacityFor(state.rank);
-  const rv = reviewPromotion(state.rank, state.party);
+  const rv = checkPromotion(state.rank, state.party);
   const pct = rv.required ? Math.min(100, Math.round((rv.power / rv.required) * 100)) : 100;
   const t = rv.trainerKey ? trainerSpec(rv.trainerKey) : null;
   const reserved = state.reservations.map((r) => `<li>${esc(EVENT_NAMES[r.eventId] ?? r.eventId)} <span class="muted small">· ${r.availableAct <= state.actNo + 1 ? '다음 활동 뒤' : `활동 ${r.availableAct} 이후`} 연락 예정</span></li>`).join('');
@@ -164,7 +163,7 @@ export function renderLoot(state, ui) {
     return { html: `<section class="card">${head}</section>${body}`, dock: `<div class="btn-row"><button class="btn primary" data-act="lootReplace" data-approve="1">교체 승인</button><button class="btn ghost" data-act="lootReplace" data-approve="0">취소</button></div>` };
   }
   body = `<section class="card">
-    <div class="loot-grid">${loot.candidates.map((c, i) => `<button class="loot-card" data-ui="loot:${i}" aria-pressed="${i === sel}">${monImg(c.speciesId)}<b>${esc(getSpecies(c.speciesId).name)}</b><div class="small muted">Lv.${c.level} · score ${evaluate(c.speciesId, c.level).score}</div></button>`).join('')}</div>
+    <div class="loot-grid">${loot.candidates.map((c, i) => `<button class="loot-card" data-ui="loot:${i}" aria-pressed="${i === sel}">${monImg(c.speciesId)}<b>${esc(getSpecies(c.speciesId).name)}</b><div class="small muted">Lv.${c.level} · score ${evaluatePokemon(c.speciesId, c.level).score}</div></button>`).join('')}</div>
     <h3>${esc(sp.name)} Lv.${cand.level} ${typeBadge(sp.gameType)}</h3>
     <table class="tbl"><tbody>
       <tr><th>D 가치 평가</th><td>기본 점수 ${pv.value.base} · power ${pv.value.power} · price ${won(pv.value.price)} · fame ${pv.value.fame}</td></tr>
@@ -266,12 +265,12 @@ export function renderEnding(state, ranking) {
 // ---------------- 파티 보기 ----------------
 export function renderParty(state) {
   const lowIdx = findLowestScoreIndex(state.party);
-  const html = `<section class="card"><p class="eyebrow">파티 ${state.party.length}/${capacityFor(state.rank)} · 전투력 ${partyPower(state.party)}</p><h2>파티</h2>
+  const html = `<section class="card"><p class="eyebrow">파티 ${state.party.length}/${capacityFor(state.rank)} · 전투력 ${calculatePartyPower(state.party)}</p><h2>파티</h2>
     <p class="small muted">주황 테두리: 최솟값 탐색(E)이 고른 교체 추천 대상. 전투에서는 첫 번째 타입만 계산에 씁니다.</p></section>
     ${state.party.map((m, i) => {
       const sp = getSpecies(m.speciesId);
       const st = calcStats(sp.base, m.level);
-      const v = evaluate(m.speciesId, m.level);
+      const v = evaluatePokemon(m.speciesId, m.level);
       return `<section class="card">
         <div class="mon ${i === lowIdx && state.party.length > 1 ? 'low' : ''}" style="background:none;padding:0">${monImg(m.speciesId)}
           <div><div class="nm">${i === 0 ? '<span class="chip warn" style="padding:0 8px">선두</span> ' : ''}${esc(sp.name)} <span class="muted small">Lv.${m.level} · #${String(sp.id).padStart(3, '0')}</span></div>

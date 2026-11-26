@@ -29,12 +29,24 @@ python -m http.server 8000
 
 | 명령 | 하는 일 |
 |---|---|
-| `npm test` | 알고리즘 A~I 자동 테스트 (62개) |
+| `npm test` | 알고리즘 A~I + 보고서 기준 + 전체 흐름 자동 테스트 (78개) |
 | `npm run validate` | 251종·기술·상성·스프라이트·출현표 데이터 검증 |
 | `npm run simulate` | 시드 1~100 자동 게임 100판 + 전투 통계 |
 | `npm run fetch-data` | PokéAPI에서 데이터·스프라이트를 다시 받고 출현표 재생성 (`.cache/`에 응답 보관) |
 
 `.cache/`(약 115MB)는 데이터 수집용 캐시이므로 지워도 게임에는 영향이 없습니다. 다시 받을 때만 필요합니다.
+
+## GitHub Pages 배포 (보고서 5쪽 "배포 예정")
+
+이 폴더는 빌드 과정 없는 정적 사이트라서, 저장소 루트에 그대로 올리면 GitHub Pages에서 동작합니다.
+
+1. 이 폴더를 GitHub 저장소로 push
+2. Settings → Pages → Source: `Deploy from a branch`, Branch: `main` / `(root)`
+3. `https://<계정>.github.io/<저장소>/`로 접속
+
+- `.nojekyll`이 들어 있어 Jekyll 변환을 건너뜁니다.
+- 경로가 모두 상대 경로라 `/<저장소>/` 하위 경로에서도 동작합니다. 로컬에서 하위 경로(`/rocket-mini/`)로 열어 처음부터 엔딩까지 플레이해 확인했습니다.
+- **아직 실제로 배포하지 않았습니다.** 배포하면 포켓몬 스프라이트가 공개 배포되므로, 아래 저작권 안내를 먼저 확인하세요.
 
 ## 조작
 
@@ -68,10 +80,10 @@ python -m http.server 8000
 | A | 턴제 배틀 | `src/game/battle.js` | 친구 |
 | B | 전투 AI (그리디) | `src/game/battleAI.js` | 친구 |
 | C | 강탈 성공 확률 | `src/game/steal.js` | 친구 |
-| D | 포켓몬 가치 평가 | `src/game/value.js` | 사용자 |
+| D | 포켓몬 전투력 평가 | `js/rules.js` — `calculatePokemonPower()`, `calculatePartyPower()` | 사용자 |
 | E | 판매·헌납·영입 / 최솟값 탐색 | `src/game/disposal.js` | 친구 (판매 분기는 사용자 요청으로 추가) |
-| F | 가중 랜덤 이벤트 | `src/game/events.js` | 사용자 |
-| G | 승진 판정 | `src/game/promotion.js` | 사용자 |
+| F | 가중 랜덤 이벤트 | `js/events.js` — `selectEvent()` | 사용자 |
+| G | 연말 승진 판정 | `js/rules.js` — `checkPromotion()`, `applyPromotionResult()` | 사용자 |
 | H | 랭킹 정렬 | `src/game/ranking.js` | 사용자 |
 | I | 게임 상태 관리 | `src/game/state.js`, `src/game/storage.js` | 사용자 |
 
@@ -84,18 +96,25 @@ python -m http.server 8000
 
 | 날짜 | 수정한 사람 | 파일 / 함수 | 내용 |
 |---|---|---|---|
-| (예시) | | | |
+| 2026-11-24 | AI (Claude Code) | 프로젝트 전체 | 최초 생성 (Git 커밋 `6cad796`) |
+| 2026-11-26 | AI (Claude Code) | `js/rules.js`, `js/events.js`, `src/game/state.js`, `src/game/disposal.js`, UI·테스트·문서 | 제출 보고서 기준 정렬: D·G를 `js/rules.js`, F를 `js/events.js`로 옮기고 보고서의 함수 이름으로 통일 ([docs/REPORT-ALIGNMENT.md](docs/REPORT-ALIGNMENT.md)) |
+
+제출 보고서 6항에는 "D·F·G는 내가 직접 설계하고 JavaScript 코드로 구현했다"고 적혀 있습니다.
+- 설계(공식·순서·기준)는 GDD에 학생 설계로 기록된 내용입니다.
+- 이 저장소의 D·F·G **코드**는 위 표처럼 AI가 작성했습니다.
+- 학생이 직접 작성한 코드가 다른 곳에 있다면, 그 사실은 이 저장소 기록과 별도로 관리하세요.
 
 ## 폴더 구조
 
 ```
 rocket-mini/
 ├─ index.html                 진입 HTML
+├─ js/                        보고서에 적힌 위치: rules.js(D 전투력 · G 승진 판정) · events.js(F 사건 선택)
 ├─ src/
 │  ├─ main.js                 입력 처리 → dispatch → 저장 → 화면 갱신
 │  ├─ game/                   게임 규칙 (DOM 없음, Node에서 테스트 가능)
-│  │  ├─ battle.js  A   battleAI.js  B   steal.js  C   value.js  D
-│  │  ├─ disposal.js  E   events.js  F   promotion.js  G   ranking.js  H
+│  │  ├─ battle.js  A   battleAI.js  B   steal.js  C
+│  │  ├─ disposal.js  E   ranking.js  H
 │  │  ├─ state.js  I   storage.js  I(저장)
 │  │  └─ data.js · rng.js(시드 난수) · party.js(개체·성장) · encounter.js(상대 편성)
 │  ├─ ui/                     screens.js · battleView.js · components.js · devView.js
@@ -116,7 +135,7 @@ GSD 같은 별도 관리 도구를 쓰면 단계가 지나치게 늘어나서, �
 - [x] STEP 3 알고리즘 A~E 구현 및 배틀 연결
 - [x] STEP 4 알고리즘 F~I 구현 및 게임 전체 연결
 - [x] STEP 5 승진전, 특별 사건, 비주기 엔딩
-- [x] STEP 6 테스트(62/62), 시뮬레이션(200판 모두 클리어), 브라우저 플레이, 오류 수정 → [docs/TEST_REPORT.md](docs/TEST_REPORT.md)
+- [x] STEP 6 테스트(62/62, 2026-11-26 보고서 정렬 후 78/78), 시뮬레이션(200판 모두 클리어), 브라우저 플레이, 오류 수정 → [docs/TEST_REPORT.md](docs/TEST_REPORT.md)
 
 ## 설계서와 다르게 처리한 부분
 

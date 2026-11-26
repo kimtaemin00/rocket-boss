@@ -4,10 +4,9 @@ import { SPECIES, MOVES, getSpecies, getMove, typeName, defaultMoves } from '../
 import { calcStats, baseDamage, calcDamage, makeCombatant } from '../game/battle.js';
 import { scoreMoves, chooseMove } from '../game/battleAI.js';
 import { stealProbability } from '../game/steal.js';
-import { evaluate, partyPower } from '../game/value.js';
+import { evaluatePokemon, calculatePartyPower, RANKS, meetsRequirement, checkPromotion } from '../../js/rules.js';
 import { findLowestScoreIndex, capacityFor } from '../game/disposal.js';
-import { eventCandidates, rouletteSelect } from '../game/events.js';
-import { RANKS, promotionCheck } from '../game/promotion.js';
+import { eventCandidates, rouletteSelect } from '../../js/events.js';
 import { sortRecords, compareRecords } from '../game/ranking.js';
 import { ALLOWED_ACTIONS, createNewGame } from '../game/state.js';
 import { createRng, nextRandom } from '../game/rng.js';
@@ -36,17 +35,17 @@ export function renderDev(state) {
   <details data-dev="C"><summary>C · 강탈 성공 확률 <span class="muted small">(src/game/steal.js · 친구 담당)</span></summary>
     <div class="form">${field('아군 잔여 HP 비율 x (0~1)', num('x', 0.5, 'step=0.01 min=0 max=1'))}</div><pre data-out="C"></pre></details>
 
-  <details data-dev="D"><summary>D · 포켓몬 가치 평가 <span class="muted small">(src/game/value.js · 사용자 담당)</span></summary>
+  <details data-dev="D"><summary>D · 포켓몬 가치 평가 <span class="muted small">(js/rules.js · calculatePokemonPower · 사용자 담당)</span></summary>
     <div class="form">${field('포켓몬', sel('sp', speciesOptions(19)))}${field('레벨', num('lv', 10, 'min=1 max=100'))}</div><pre data-out="D"></pre></details>
 
   <details data-dev="E"><summary>E · 판매·헌납·영입 / 최솟값 탐색 <span class="muted small">(src/game/disposal.js · 친구 담당)</span></summary>
     <div class="form">${field('파티 (종번호:레벨, 쉼표로 구분)', `<input name="party" value="${esc(state?.party?.length ? state.party.map((m) => `${m.speciesId}:${m.level}`).join(',') : '19:10,52:10')}" size="28">`)}
     ${field('새 후보', `<input name="cand" value="109:10" size="8">`)}${field('계급', `<select name="rank">${RANKS.slice(0, 5).map((r, i) => `<option value="${i}">${esc(r.short)} (정원 ${capacityFor(i)})</option>`).join('')}</select>`)}</div><pre data-out="E"></pre></details>
 
-  <details data-dev="F"><summary>F · 가중 랜덤 이벤트 (룰렛 휠) <span class="muted small">(src/game/events.js · 사용자 담당)</span></summary>
+  <details data-dev="F"><summary>F · 가중 랜덤 이벤트 (룰렛 휠) <span class="muted small">(js/events.js · selectEvent · 사용자 담당)</span></summary>
     <div class="form">${field('수배도', num('wanted', state?.wanted ?? 0, 'min=0 max=100'))}${field('계급', `<select name="rank">${RANKS.slice(0, 5).map((r, i) => `<option value="${i}" ${i === (state?.rank ?? 0) ? 'selected' : ''}>${esc(r.short)}</option>`).join('')}</select>`)}${field('추첨 횟수', num('n', 10000, 'min=100 max=200000'))}</div><pre data-out="F"></pre></details>
 
-  <details data-dev="G"><summary>G · 승진 판정 <span class="muted small">(src/game/promotion.js · 사용자 담당)</span></summary>
+  <details data-dev="G"><summary>G · 승진 판정 <span class="muted small">(js/rules.js · checkPromotion · 사용자 담당)</span></summary>
     <div class="form">${field('현재 계급', `<select name="rank">${RANKS.slice(0, 5).map((r, i) => `<option value="${i}">${esc(r.name)}</option>`).join('')}</select>`)}${field('파티 전투력', num('power', 99, 'min=0'))}</div><pre data-out="G"></pre></details>
 
   <details data-dev="H"><summary>H · 랭킹 정렬 <span class="muted small">(src/game/ranking.js · 사용자 담당)</span></summary>
@@ -104,7 +103,7 @@ const COMPUTE = {
   D(box) {
     const sp = getSpecies(val(box, 'sp'));
     const lv = Number(val(box, 'lv'));
-    const v = evaluate(sp.id, lv);
+    const v = evaluatePokemon(sp.id, lv);
     return [`${sp.name} Lv.${lv}  종족값 HP ${sp.base.hp} / 공격 ${sp.base.atk} / 방어 ${sp.base.def} / 스피드 ${sp.base.spe}`,
       `기본 점수 = ${sp.base.hp} + ${sp.base.atk}×2 + ${sp.base.def} + ${sp.base.spe} = ${v.base}`,
       `power = 내림(${v.base} × ${lv} ÷ 50) = ${v.power}`, `score ${v.score} · price ${v.price}원 · fame ${v.fame}`].join('\n');
@@ -115,16 +114,16 @@ const COMPUTE = {
     const rank = Number(val(box, 'rank'));
     if (!party.length || !cand) return '입력 형식: 19:10,52:10';
     const idx = findLowestScoreIndex(party);
-    const v = evaluate(cand.speciesId, cand.level);
+    const v = evaluatePokemon(cand.speciesId, cand.level);
     const cap = capacityFor(rank);
-    const out = party.map((m, i) => `${i === idx ? '▶' : ' '} 슬롯 ${i}: ${getSpecies(m.speciesId).name} Lv.${m.level} score ${evaluate(m.speciesId, m.level).score}`);
+    const out = party.map((m, i) => `${i === idx ? '▶' : ' '} 슬롯 ${i}: ${getSpecies(m.speciesId).name} Lv.${m.level} score ${evaluatePokemon(m.speciesId, m.level).score}`);
     out.push(`최솟값 탐색 결과: 슬롯 ${idx}`);
     out.push(`후보 ${getSpecies(cand.speciesId).name} Lv.${cand.level}: score ${v.score} · 판매 ${Math.floor(v.price * 1.5)}원 · 헌납 ${v.price}원+공적 ${v.fame}`);
     if (party.length >= cap) {
       const old = party[idx];
-      const ov = evaluate(old.speciesId, old.level);
-      out.push(`정원 ${cap} 가득 → 교체 시 파티 ${partyPower(party)} → ${partyPower(party) - ov.power + v.power}, 환급 ${Math.floor(ov.price * 0.5)}원`);
-    } else out.push(`빈자리 있음(정원 ${cap}) → 영입 시 파티 ${partyPower(party)} → ${partyPower(party) + v.power}`);
+      const ov = evaluatePokemon(old.speciesId, old.level);
+      out.push(`정원 ${cap} 가득 → 교체 시 파티 ${calculatePartyPower(party)} → ${calculatePartyPower(party) - ov.power + v.power}, 환급 ${Math.floor(ov.price * 0.5)}원`);
+    } else out.push(`빈자리 있음(정원 ${cap}) → 영입 시 파티 ${calculatePartyPower(party)} → ${calculatePartyPower(party) + v.power}`);
     return out.join('\n');
   },
   F(box, state) {
@@ -139,11 +138,16 @@ const COMPUTE = {
     const total = cands.reduce((a, c) => a + c.weight, 0);
     return [`후보 ${cands.length}개 · 가중치 합 W = ${total}`, ...cands.map((c, i) => `${c.title.padEnd(8)} 가중치 ${String(c.weight).padStart(3)} · 이론 ${(c.weight / total * 100).toFixed(2)}% · 실제 ${(counts[i] / n * 100).toFixed(2)}%`)].join('\n');
   },
-  G(box) {
+  G(box, state) {
     const rank = Number(val(box, 'rank'));
     const power = Number(val(box, 'power'));
-    const r = promotionCheck(rank, power);
-    return [`${RANKS[rank].name} → ${RANKS[rank + 1].name}`, `기준 ${r.required}점 · 현재 ${power}점`, r.eligible ? `도전 가능 (상대: ${RANKS[rank].trainer})` : `${r.shortfall}점 부족 → 다음 해`].join('\n');
+    const r = meetsRequirement(rank, power);
+    const out = [`${RANKS[rank].name} → ${RANKS[rank + 1].name}`, `기준 ${r.required}점 · 현재 ${power}점`, r.eligible ? `도전 가능 (상대: ${RANKS[rank].trainer})` : `${r.shortfall}점 부족 → 다음 해`];
+    if (state?.party?.length && state.rank < RANKS.length - 1) {
+      const c = checkPromotion(state.rank, state.party);
+      out.push('', `현재 판 checkPromotion(): ${c.contributions.map((m) => `${m.name} ${m.power}`).join(' + ')} = ${c.power} / 기준 ${c.required} → ${c.eligible ? '승진전 해금' : `${c.shortfall}점 부족`}`);
+    }
+    return out.join('\n');
   },
   H(box) {
     const recs = val(box, 'recs').split('\n').map((l) => l.trim()).filter(Boolean).map((l, i) => {

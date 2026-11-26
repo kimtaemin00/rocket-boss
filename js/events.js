@@ -1,5 +1,7 @@
 // ============================================================
-// 알고리즘 F · 가중 랜덤 이벤트 (룰렛 휠 선택 + 예약 사건)  (담당: 사용자 설계 / GDD 14·15쪽)
+// js/events.js — 알고리즘 F · 가중 랜덤 이벤트 (룰렛 휠 선택 + 예약 사건)
+// 설계: 사용자(GDD 14·15쪽, 제출 보고서 2쪽) · 진입 함수: selectEvent()
+// (2026-11-26 보고서 기준 정렬: src/game/events.js에서 이동, drawEvent → selectEvent)
 // ------------------------------------------------------------
 // 입력: 현재 게임 상태(계급·수배도·사건 진행 기록·예약 목록), 난수 상태
 // 처리: 1) 등장 가능한 예약이 있으면 가장 먼저 등록된 예약 하나를 꺼낸다.
@@ -8,10 +10,10 @@
 // 출력: { eventId, source, candidates, total, target }
 // 활동 하나당 한 번만 호출된다. 사건 속 배틀이나 보상은 F를 다시 호출하지 않는다.
 // ============================================================
-import { nextRandom } from './rng.js';
-import { getSpecies } from './data.js';
-import { teamFrom, patrolLevel } from './encounter.js';
-import { levelUp } from './party.js';
+import { nextRandom } from '../src/game/rng.js';
+import { getSpecies } from '../src/game/data.js';
+import { teamFrom, patrolLevel } from '../src/game/encounter.js';
+import { levelUp } from '../src/game/party.js';
 
 // ---------- 예약 큐 ----------
 
@@ -386,12 +388,29 @@ export function registerRetries(draft) {
   }
 }
 
-/** F 본체: 활동 1회 뒤 사건 하나를 정한다 */
-export function drawEvent(draft, rng) {
-  refreshUnlocks(draft);
-  const reserved = takeReservation(draft);
-  if (reserved) return { eventId: reserved.eventId, source: 'reserved', candidates: [], total: 0, target: null };
-  const candidates = eventCandidates(draft);
-  const { index, total, target } = rouletteSelect(candidates, nextRandom(rng));
-  return { eventId: candidates[index].id, source: 'roulette', candidates, total, target };
+/**
+ * F 본체 — 제출 보고서 2쪽의 순서 그대로 처리한다.
+ *   1. 활동 종료 (state.js가 활동 1회가 끝날 때마다 한 번 호출)
+ *   2. 실행 가능한 예약 사건 확인 (가능 활동 번호 ≤ 현재 활동 번호)
+ *   3. 예약 사건이 있으면 그것을 먼저 실행
+ *   4. 예약이 없으면 일반 후보 구성
+ *   5. 계급·완료 기록 검사 (각 사건의 condition)
+ *   6. 후보별 가중치 계산 (경찰 수색 = 5 + 내림(수배도 ÷ 5))
+ *   7. 누적합 룰렛 휠로 가중 랜덤 추첨
+ *   8. 선택된 사건을 돌려준다 → state.js가 사건 화면으로 실행
+ * 마지막으로, 조건이 충족된 연속 사건(실프·레드)을 "다음 활동 뒤"로 예약해 둔다.
+ * (이 예약은 가능 활동 번호가 다음 활동이므로 이번 선택에는 영향을 주지 않는다)
+ */
+export function selectEvent(state, rng) {
+  let result;
+  const reserved = takeReservation(state); // 2
+  if (reserved) {
+    result = { eventId: reserved.eventId, source: 'reserved', candidates: [], total: 0, target: null }; // 3
+  } else {
+    const candidates = eventCandidates(state); // 4·5·6
+    const { index, total, target } = rouletteSelect(candidates, nextRandom(rng)); // 7
+    result = { eventId: candidates[index].id, source: 'roulette', candidates, total, target };
+  }
+  refreshUnlocks(state);
+  return result; // 8
 }
