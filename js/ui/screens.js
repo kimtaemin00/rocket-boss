@@ -1,16 +1,21 @@
 // 화면 그리기 (상태 → HTML). 계산은 하지 않고 game/ 모듈의 결과만 보여준다.
-import { STARTER_IDS, getMove, getSpecies, typeName } from '../data.js';
+import { STARTER_IDS, MOVE_SLOTS, getMove, getSpecies, isBattleMove, typeName } from '../data.js';
 import { calcStats } from '../battle.js';
 import { evaluatePokemon, calculatePartyPower, RANKS, checkPromotion } from '../rules.js';
 import { capacityFor } from '../rewards.js';
 import { EVENTS, LEGEND_TIP_COST, canBuyLegendTip, canResumeLegendTrail } from '../events.js';
-import { MAX_LEVEL, promotionMoveOptions, PROMOTION_LESSON_LIMIT } from '../party.js';
+import { knownMoveIds, MAX_LEVEL, promotionMoveOptions, PROMOTION_LESSON_LIMIT } from '../party.js';
 import { lootPreview, ACTS_PER_YEAR, TRAINING_LEVELS } from '../state.js';
 import { buildPromotionTeam, trainerSpec } from '../encounter.js';
 import { sortRecords } from '../ranking.js';
 import { esc, won, typeBadge, monImg, trainerImg, journey, monRow, moveLine, lines } from './components.js';
 
 const EVENT_NAMES = Object.fromEntries(Object.entries(EVENTS).map(([k, v]) => [k, v.title]));
+
+function moveSlotOptions(mon) {
+  const empty = mon.moves.length < MOVE_SLOTS ? `<option value="${mon.moves.length}">빈 기술 칸에 추가</option>` : '';
+  return empty + mon.moves.map((id, slot) => `<option value="${slot}">${esc(getMove(id).name)}</option>`).join('');
+}
 
 // ---------------- 공통 상단 ----------------
 export function chrome(state, saveStatus) {
@@ -152,7 +157,16 @@ export function renderLoot(state, ui) {
       : `<p class="eyebrow">강탈 성공</p><h2>${loot.pendingReplace ? '포켓몬 교체' : '포켓몬 한 마리를 고르세요'}</h2>`;
   let body;
   if (loot.pendingReplace) {
-    const old = state.party[loot.pendingReplace.replaceIndex];
+    const old = state.party[loot.pendingReplace.selectedSlot];
+    if (!old) return {
+      html: `<section class="card"><h2>${esc(sp.name)} Lv.${cand.level} 영입</h2>
+        <p class="small muted">파티에서 교체할 포켓몬을 고르세요.</p>
+        <div class="switch-list">${state.party.map((mon, index) =>
+          `<button class="switch-item" data-act="lootReplaceSlot" data-index="${index}">${monImg(mon.speciesId)}
+          <span><b>${esc(getSpecies(mon.speciesId).name)}</b> Lv.${mon.level}</span>
+          <span class="small">전투력 ${evaluatePokemon(mon.speciesId, mon.level).power}</span></button>`).join('')}</div></section>`,
+      dock: '<button class="btn ghost block" data-act="lootReplace" data-approve="0">영입 취소</button>',
+    };
     body = `<section class="card"><h3>파티가 가득 찼어요. 교체할까요?</h3>
       <div class="compare">
         <div class="side">${monImg(old.speciesId)}<div><b>${esc(getSpecies(old.speciesId).name)}</b> Lv.${old.level}</div><div class="small">전투력 ${pv.recruit.oldValue.power}</div><div class="small muted">방출 · 환급 +${won(pv.recruit.refund)}</div></div>
@@ -160,7 +174,7 @@ export function renderLoot(state, ui) {
         <div class="side">${monImg(cand.speciesId)}<div><b>${esc(sp.name)}</b> Lv.${cand.level}</div><div class="small">전투력 ${pv.value.power}</div><div class="small muted">영입</div></div>
       </div>
       <p class="small">파티 전투력 ${pv.recruit.before} → <b>${pv.recruit.after}</b></p></section>`;
-    return { html: `<section class="card">${head}</section>${body}`, dock: `<div class="btn-row"><button class="btn primary" data-act="lootReplace" data-approve="1">교체 승인</button><button class="btn ghost" data-act="lootReplace" data-approve="0">취소</button></div>` };
+    return { html: `<section class="card">${head}</section>${body}`, dock: `<div class="btn-row three"><button class="btn primary" data-act="lootReplace" data-approve="1">교체 승인</button><button class="btn ghost" data-act="lootReplaceSlot">다시 선택</button><button class="btn ghost" data-act="lootReplace" data-approve="0">취소</button></div>` };
   }
   body = `<section class="card">
     <div class="loot-grid">${loot.candidates.map((c, i) => {
@@ -244,8 +258,7 @@ export function renderReview(state, ui = {}) {
         <summary>${esc(sp.name)} · Lv.${mon.level}</summary>
         <label for="prepare-slot-${index}">바꿀 기술</label>
         <select id="prepare-slot-${index}" class="text" data-prepare-slot>
-          ${mon.moves.length < 4 ? `<option value="${mon.moves.length}">빈 기술 칸에 추가</option>` : ''}
-          ${mon.moves.map((id, slot) => `<option value="${slot}">${esc(getMove(id).name)}</option>`).join('')}</select>
+          ${moveSlotOptions(mon)}</select>
         <label for="prepare-move-${index}">배울 기술</label>
         <select id="prepare-move-${index}" class="text" data-prepare-move>${moves.map((move) =>
           `<option value="${move.id}" ${move.price > state.money ? 'disabled' : ''}>${esc(move.name)} · ${esc(typeName(move.type))} · 위력 ${move.power} · ${won(move.price)}</option>`).join('')}</select>
@@ -284,19 +297,34 @@ export function renderEnding(state, ranking) {
 }
 
 // ---------------- 파티 보기 ----------------
-export function renderParty(state) {
+export function renderParty(state, ui = {}) {
+  const canEquip = state.screen === 'base' || state.screen === 'review';
   const html = `<section class="card"><p class="eyebrow">${state.party.length}/${capacityFor(state.rank)}마리 · 전투력 ${calculatePartyPower(state.party)}</p><h2>파티</h2></section>
     ${state.party.map((m, i) => {
       const sp = getSpecies(m.speciesId);
       const st = calcStats(sp.base, m.level);
       const v = evaluatePokemon(m.speciesId, m.level);
+      const known = knownMoveIds(m);
+      const available = known.filter((id) => !m.moves.includes(id)).map(getMove);
+      const nextSkill = sp.levelUpMoves.find(([id, level]) => level > m.level && isBattleMove(id) && !known.includes(id));
       return `<section class="card">
         <div class="mon" style="background:none;padding:0">${monImg(m.speciesId)}
           <div><div class="nm">${i === 0 ? '<span class="chip warn" style="padding:0 8px">선두</span> ' : ''}${esc(sp.name)} <span class="muted small">Lv.${m.level}</span></div>
           <div class="meta">${typeBadge(sp.gameType)}</div></div>
           <div class="pw">${v.power}<small>전투력</small></div></div>
         <div class="stat-grid"><div class="stat"><small>HP</small><b>${st.maxHp}</b></div><div class="stat"><small>공격</small><b>${st.atk}</b></div><div class="stat"><small>방어</small><b>${st.def}</b></div><div class="stat"><small>스피드</small><b>${st.spe}</b></div></div>
-        <ul class="lines small">${m.moves.map(moveLine).join('')}</ul></section>`;
+        <p class="small muted">장착 ${m.moves.length}/${MOVE_SLOTS} · 배운 기술 ${known.length}개</p>
+        <ul class="lines small">${m.moves.map(moveLine).join('')}</ul>
+        ${nextSkill ? `<p class="small muted">다음 기술 · Lv.${nextSkill[1]} ${esc(getMove(nextSkill[0]).name)}</p>` : ''}
+        ${canEquip && available.length ? `<details class="move-prep" ${ui.partyMovePrep === i ? 'open' : ''}>
+          <summary>배운 기술 장착</summary>
+          <label for="known-slot-${i}">장착할 자리</label>
+          <select id="known-slot-${i}" class="text" data-prepare-slot>${moveSlotOptions(m)}</select>
+          <label for="known-move-${i}">기술</label>
+          <select id="known-move-${i}" class="text" data-prepare-move>${available.map((move) =>
+            `<option value="${move.id}">${esc(move.name)} · ${esc(typeName(move.type))}${move.power != null ? ` · 위력 ${move.power}` : ''}</option>`).join('')}</select>
+          <button class="btn ghost" data-act="equipMove" data-index="${i}">장착</button>
+        </details>` : ''}</section>`;
     }).join('')}`;
   return { html, dock: '' };
 }

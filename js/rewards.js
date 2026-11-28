@@ -1,7 +1,7 @@
 // 전투 보상: 알고리즘 C(강탈 확률)와 E(판매·헌납·영입)
 // 일반 현장전 승리 → C 판정 → 성공하면 E 처리 화면
 import { nextRandom } from './rng.js';
-import { evaluatePokemon, calculatePokemonPower, calculatePartyPower } from './rules.js';
+import { evaluatePokemon, calculatePartyPower } from './rules.js';
 
 // ============================================================
 // 알고리즘 C · 강탈 성공 확률  (담당: 친구 설계 / GDD 11쪽)
@@ -48,7 +48,7 @@ export function rollSteal(hpList, rng) {
 // 처리: 판매  → 자금 + 내림(price × 1.5)
 //       헌납  → 자금 + price, 공적 + fame, 포켓몬 헌납 횟수 + 1
 //       영입  → 빈자리면 파티 끝에 추가
-//               정원이 차면 최솟값 탐색으로 score가 가장 낮은 개체를 찾아 비교,
+//               정원이 차면 플레이어가 방출할 포켓몬을 골라 비교,
 //               승인 시 같은 슬롯에 교체하고 기존 개체 price의 50% 환급, 거절 시 아무것도 바뀌지 않음
 // 출력: 바뀐 상태와 화면에 보여줄 변화량
 // 이 파일의 apply 함수들은 "복사된 상태(draft)"를 직접 고친다. 원본 보호는 state.js(I)가 맡는다.
@@ -61,24 +61,8 @@ export function capacityFor(rankIndex) {
   return Math.min(ABSOLUTE_MAX_PARTY, CAPACITY_BY_RANK[rankIndex] ?? ABSOLUTE_MAX_PARTY);
 }
 
-/** 최솟값 탐색: 첫 파티원을 잠정 최저로 두고, 더 작은 score를 만났을 때만 위치를 갱신(동점이면 앞 슬롯) */
-export function findLowestScoreIndex(party) {
-  if (party.length === 0) return -1;
-  let low = 0;
-  // score = D 전투력 (js/rules.js의 calculatePokemonPower)
-  let lowScore = calculatePokemonPower(party[0]);
-  for (let i = 1; i < party.length; i++) {
-    const s = calculatePokemonPower(party[i]);
-    if (s < lowScore) {
-      low = i;
-      lowScore = s;
-    }
-  }
-  return low;
-}
-
 /** 세 가지 처리 결과 미리보기 (화면 표시용, 상태를 바꾸지 않음) */
-export function previewLoot(state, candidate) {
+export function previewLoot(state, candidate, replaceIndex) {
   const v = evaluatePokemon(candidate.speciesId, candidate.level);
   const cap = capacityFor(state.rank);
   const full = state.party.length >= cap;
@@ -87,13 +71,12 @@ export function previewLoot(state, candidate) {
     value: v,
     sell: { money: Math.floor(v.price * 1.5) },
     donate: { money: v.price, fame: v.fame },
-    recruit: { full, capacity: cap, before, after: before + v.power },
+    recruit: { full, capacity: cap, before, after: full ? null : before + v.power },
   };
-  if (full) {
-    const idx = findLowestScoreIndex(state.party);
-    const old = state.party[idx];
+  const old = state.party[replaceIndex];
+  if (full && old) {
     const ov = evaluatePokemon(old.speciesId, old.level);
-    preview.recruit.replaceIndex = idx;
+    preview.recruit.replaceIndex = replaceIndex;
     preview.recruit.replaceUid = old.uid;
     preview.recruit.oldValue = ov;
     preview.recruit.after = before - ov.power + v.power;

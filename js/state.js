@@ -8,13 +8,13 @@
 // 원본 state는 절대 고치지 않는다. 검증에 실패하면 원본(난수 상태 포함)이 그대로 남는다.
 // 그래서 같은 버튼을 여러 번 누르거나 새로고침해도 보상이 두 번 지급되지 않는다.
 // ============================================================
-import { STARTER_IDS, SPECIES, MOVES, getSpecies, getMove } from './data.js';
+import { STARTER_IDS, SPECIES, MOVES, MOVE_SLOTS, getSpecies, getMove } from './data.js';
 import { createRng } from './rng.js';
-import { createMon, levelUp, growthLines, MAX_LEVEL, promotionMoveOptions, PROMOTION_LESSON_LIMIT } from './party.js';
+import { createMon, levelUp, growthLines, knownMoveIds, MAX_LEVEL, promotionMoveOptions, PROMOTION_LESSON_LIMIT } from './party.js';
 import { createBattle, submitTurn, playerHpList } from './battle.js';
 import { rollSteal } from './rewards.js';
 import {
-  previewLoot, applySell, applyDonate, applyRecruitEmpty, applyRecruitReplace, findLowestScoreIndex, capacityFor,
+  previewLoot, applySell, applyDonate, applyRecruitEmpty, applyRecruitReplace, capacityFor,
 } from './rewards.js';
 import { EVENTS, reserve, selectEvent, registerRetries, LEGEND_TIP_COST, canBuyLegendTip, buyLegendTip, canResumeLegendTrail, scheduleLegendRematch } from './events.js';
 import { RANKS, FINAL_RANK, calculatePartyPower, checkPromotion, applyPromotionResult } from './rules.js';
@@ -32,12 +32,12 @@ export const TRAINING_LEVELS = 3;
 /** 화면 상태별로 허용되는 행동 (그 밖의 행동은 모두 거부) */
 export const ALLOWED_ACTIONS = {
   start: ['chooseStarter'],
-  base: ['field', 'train', 'legendTip'],
+  base: ['field', 'train', 'legendTip', 'equipMove'],
   battle: ['move', 'switch', 'retreat', 'battleContinue'],
   switch: ['forceSwitch', 'switch', 'keepPokemon', 'retreat'],
-  loot: ['lootDecide', 'lootReplace', 'legendRelease', 'giftRelease'],
+  loot: ['lootDecide', 'lootReplaceSlot', 'lootReplace', 'legendRelease', 'giftRelease'],
   event: ['eventChoice', 'eventContinue'],
-  review: ['preparePromotionMove', 'promotionBattle', 'nextYear'],
+  review: ['equipMove', 'preparePromotionMove', 'promotionBattle', 'nextYear'],
   ending: [],
 };
 // 'ranking'(명예의 전당)은 현재 판의 상태를 바꾸지 않는 보기 화면이라 UI에서만 전환한다.
@@ -229,22 +229,29 @@ const HANDLERS = {
       if (d.donations === 3) lines.push(d.rank >= 2 ? '헌납 3회 달성 · 실프 작전 연락 대기' : '헌납 3회 달성 · B급 조장이 되면 실프 작전이 열린다');
       return finishLoot(d, lines);
     }
-    // 영입: 정원이 차 있으면 최솟값 탐색으로 교체 후보를 찾고 승인을 기다린다
     if (d.party.length >= capacityFor(d.rank)) {
-      loot.pendingReplace = { index, replaceIndex: findLowestScoreIndex(d.party) };
+      loot.pendingReplace = { index, selectedSlot: null };
       return;
     }
     const r = applyRecruitEmpty(d, createMon(d, cand.speciesId, cand.level));
     return finishLoot(d, [`${name} Lv.${cand.level}을(를) 영입했다! 파티 전투력 ${r.power}`], 'recruited');
   },
 
+  lootReplaceSlot(d, { index = null }) {
+    const loot = d.loot;
+    if (!loot || loot.resolved || !loot.pendingReplace) fail('교체할 영입 후보가 없다');
+    if (index !== null && (!Number.isInteger(index) || !d.party[index])) fail('파티에서 교체할 포켓몬을 골라야 한다');
+    loot.pendingReplace.selectedSlot = index;
+  },
+
   lootReplace(d, { approve }) {
     const loot = d.loot;
     if (!loot || loot.resolved || !loot.pendingReplace) fail('교체 대기 중인 후보가 없다');
-    const { index, replaceIndex } = loot.pendingReplace;
+    const { index, selectedSlot } = loot.pendingReplace;
     if (!approve) { loot.pendingReplace = null; return; } // 거절: 파티·돈 모두 그대로
+    if (!Number.isInteger(selectedSlot) || !d.party[selectedSlot]) fail('파티에서 교체할 포켓몬을 골라야 한다');
     const cand = loot.candidates[index];
-    const r = applyRecruitReplace(d, createMon(d, cand.speciesId, cand.level), replaceIndex);
+    const r = applyRecruitReplace(d, createMon(d, cand.speciesId, cand.level), selectedSlot);
     return finishLoot(d, [
       `${getSpecies(r.released.speciesId).name} Lv.${r.released.level}을(를) 방출하고 ${getSpecies(cand.speciesId).name}을(를) 영입했다.`,
       `환급 +${r.refund}원 · 파티 전투력 ${r.power}`,
@@ -300,17 +307,26 @@ const HANDLERS = {
     finishActivity(d);
   },
 
+  equipMove(d, { index, slot, moveId }) {
+    const mon = getMoveSlot(d, index, slot);
+    const known = knownMoveIds(mon);
+    if (!known.includes(moveId) || mon.moves.includes(moveId)) fail('장착할 수 없는 기술이다');
+    mon.learnedMoves = known;
+    mon.moves[slot] = moveId;
+    mon.manualMoves = true;
+  },
+
   preparePromotionMove(d, { index, slot, moveId }) {
     if (d.rank < 1 || !d.review?.eligible || d.promotionTriedYear === d.year) fail('지금은 승진전 기술을 준비할 수 없다');
     const used = d.review.lessonsUsed ?? 0;
     if (used >= PROMOTION_LESSON_LIMIT) fail('이번 승진전의 기술 교습을 모두 사용했다');
-    const mon = d.party[index];
-    if (!Number.isInteger(index) || !mon) fail('기술을 배울 포켓몬을 골라야 한다');
-    if (!Number.isInteger(slot) || slot < 0 || slot >= 4 || slot > mon.moves.length) fail('기술을 넣을 자리가 없다');
+    const mon = getMoveSlot(d, index, slot);
     const move = promotionMoveOptions(mon).find((m) => m.id === moveId);
     if (!move) fail('이 포켓몬이 배울 수 없는 기술이다');
     if (d.money < move.price) fail(`돈이 ${move.price - d.money}원 부족하다`);
+    mon.learnedMoves = [...knownMoveIds(mon), moveId];
     mon.moves[slot] = moveId;
+    mon.manualMoves = true;
     d.money -= move.price;
     d.review.lessonsUsed = used + 1;
     d.review.notice = `${getSpecies(mon.speciesId).name}의 새 기술: ${move.name}`;
@@ -338,6 +354,13 @@ const HANDLERS = {
 };
 
 // ---------------- 내부 흐름 ----------------
+
+function getMoveSlot(d, index, slot) {
+  const mon = d.party[index];
+  if (!Number.isInteger(index) || !mon) fail('기술을 장착할 포켓몬을 골라야 한다');
+  if (!Number.isInteger(slot) || slot < 0 || slot >= MOVE_SLOTS || slot > mon.moves.length) fail('기술을 넣을 자리가 없다');
+  return mon;
+}
 
 function startActivity(d) {
   if (d.yearActs >= ACTS_PER_YEAR) fail('올해 활동을 모두 썼다');
@@ -500,7 +523,7 @@ export function dispatch(state, action) {
 /** 화면 표시용 전리품 미리보기 */
 export function lootPreview(state, index) {
   const cand = state.loot?.candidates[index];
-  return cand ? previewLoot(state, cand) : null;
+  return cand ? previewLoot(state, cand, state.loot.pendingReplace?.selectedSlot) : null;
 }
 
 /** 저장본 검사: 구조와 종·기술 참조가 올바른지 */
@@ -513,7 +536,11 @@ export function validateSave(obj) {
   else {
     for (const m of obj.party) {
       if (!SPECIES.has(m.speciesId)) problems.push(`없는 종 ${m.speciesId}`);
-      for (const mv of m.moves || []) if (!getMove(mv)) problems.push(`없는 기술 ${mv}`);
+      if (!Array.isArray(m.moves)) problems.push('장착 기술 목록이 잘못되었다');
+      else for (const mv of m.moves) if (!getMove(mv)) problems.push(`없는 기술 ${mv}`);
+      if (m.learnedMoves != null && (!Array.isArray(m.learnedMoves) || m.learnedMoves.some((id) => !getMove(id)))) {
+        problems.push('배운 기술 목록이 잘못되었다');
+      }
     }
   }
   if (typeof obj.money !== 'number' || !obj.rng) problems.push('필수 값 누락');

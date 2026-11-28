@@ -2,6 +2,7 @@
 // 원본 게임(rocket-career-v2)과 섞이지 않도록 미니판 전용 키를 쓴다.
 import { validateSave } from './state.js';
 import { emptyRanking } from './ranking.js';
+import { initializeMoveSet } from './party.js';
 
 export const SAVE_KEY = 'rocket-mini:save:v1';
 export const RANKING_KEY = 'rocket-mini:ranking:v1';
@@ -36,6 +37,9 @@ export function loadGame(custom) {
     const obj = JSON.parse(raw);
     const problems = validateSave(obj);
     if (problems.length) return { status: 'corrupt', problems };
+    for (const mon of obj.party) {
+      if (!mon.learnedMoves) initializeMoveSet(mon);
+    }
     return { status: 'ok', state: obj };
   } catch (e) {
     return { status: 'corrupt', problems: [e.message] };

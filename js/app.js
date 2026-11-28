@@ -21,7 +21,7 @@ let retreatQueued = false;
 let autoTimer;
 const ui = {
   view: 'title', starterSel: 19, nameInput: '로켓단원', lootSel: 0,
-  trainingOpen: false, switchOpen: false, auto: false, fast: false, promotionLead: 0, movePrep: null,
+  trainingOpen: false, switchOpen: false, auto: false, fast: false, promotionLead: 0, movePrep: null, partyMovePrep: null,
 };
 
 const titleCtx = () => {
@@ -55,7 +55,7 @@ function screenView() {
 
 function render(display) {
   let view;
-  if (ui.view === 'party' && state?.party.length) view = renderParty(state);
+  if (ui.view === 'party' && state?.party.length) view = renderParty(state, ui);
   else if (ui.view === 'ranking') view = renderRanking(ranking, state);
   else if (display && state?.battle) view = renderBattle(state, ui, display);
   else view = screenView();
@@ -106,7 +106,7 @@ async function act(action) {
   }
   if (!b || b.phase === 'over' || b.phase === 'afterKnockout') ui.auto = false;
   render();
-  if (action.type !== 'preparePromotionMove') window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
+  if (!['preparePromotionMove', 'equipMove'].includes(action.type)) window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
   if (ui.auto) autoTimer = setTimeout(autoStep, 120);
 }
 
@@ -186,10 +186,14 @@ document.addEventListener('click', (e) => {
   if (d.approve != null) action.approve = d.approve === '1';
   if (d.species != null) { action.speciesId = Number(d.species); action.playerName = ui.nameInput; }
   if (d.act === 'promotionBattle') action.index = Number(root.querySelector('#promotion-lead').value);
-  if (d.act === 'preparePromotionMove') {
+  if (d.act === 'preparePromotionMove' || d.act === 'equipMove') {
     const panel = btn.closest('details');
-    ui.promotionLead = Number(root.querySelector('#promotion-lead').value);
-    ui.movePrep = action.index;
+    if (d.act === 'preparePromotionMove') {
+      ui.promotionLead = Number(root.querySelector('#promotion-lead').value);
+      ui.movePrep = action.index;
+    } else {
+      ui.partyMovePrep = action.index;
+    }
     action.slot = Number(panel.querySelector('[data-prepare-slot]').value);
     action.moveId = Number(panel.querySelector('[data-prepare-move]').value);
   }

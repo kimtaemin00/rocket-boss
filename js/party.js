@@ -1,6 +1,6 @@
 // 포켓몬 개체 생성과 성장 (GDD 7쪽 · 지시서 16항)
-// 개체 = { uid, speciesId, level, moves[] }. 전투 밖에서는 HP를 저장하지 않는다(매 전투 최대 HP로 시작).
-import { defaultMoves, movesLearnedBetween, getMove, getSpecies, SPECIES } from './data.js';
+// moves는 장착 기술, learnedMoves는 지금까지 배운 기술 목록이다.
+import { defaultMoves, movesLearnedBetween, getMove, getSpecies, SPECIES, MOVE_SLOTS } from './data.js';
 import { randInt } from './rng.js';
 
 export const MAX_LEVEL = 100;
@@ -18,17 +18,45 @@ function lessonPrice(move) {
 }
 
 export function promotionMoveOptions(mon) {
+  const learned = new Set(knownMoveIds(mon));
   return getSpecies(mon.speciesId).machineMoves
-    .filter((id) => !mon.moves.includes(id))
+    .filter((id) => !learned.has(id))
     .map(getMove)
     .filter((move) => move?.usable && move.power > 0 && move.power <= 100)
     .map((move) => ({ ...move, price: lessonPrice(move) }))
     .sort((a, b) => a.name.localeCompare(b.name, 'ko'));
 }
 
+export function knownMoveIds(mon) {
+  const learned = mon.learnedMoves ?? [
+    ...movesLearnedBetween(mon.speciesId, -1, mon.level), ...(getSpecies(mon.speciesId).evolutionMoves ?? []),
+  ];
+  return [...new Set([...learned, ...mon.moves])];
+}
+
+/** 기존 장착 기술을 보존하고 빈 칸에 배운 기술과 기본기를 넣는다. */
+export function initializeMoveSet(mon) {
+  const { speciesId, moves } = mon;
+  const known = knownMoveIds(mon);
+  for (let i = known.length - 1; i >= 0 && moves.length < MOVE_SLOTS; i--) {
+    if (!moves.includes(known[i])) moves.push(known[i]);
+  }
+  if (moves.length < MOVE_SLOTS) {
+    const sp = getSpecies(speciesId);
+    const basics = sp.machineMoves.map(getMove).filter((m) => m?.usable && m.power > 0 && m.power <= 50 && m.priority <= 0);
+    basics.sort((a, b) => Math.abs(a.power - 40) - Math.abs(b.power - 40));
+    for (const move of basics) {
+      if (!moves.includes(move.id)) moves.push(move.id);
+      if (moves.length === MOVE_SLOTS) break;
+    }
+  }
+  mon.learnedMoves = [...new Set([...known, ...moves])];
+  return mon;
+}
+
 export function createMon(state, speciesId, level) {
   const uid = state ? `m${state.nextUid++}` : `tmp-${speciesId}-${level}`;
-  return { uid, speciesId, level, moves: defaultMoves(speciesId, level) };
+  return initializeMoveSet({ uid, speciesId, level, moves: defaultMoves(speciesId, level) });
 }
 
 /**
@@ -49,28 +77,37 @@ export function evolveIfReady(mon, rng) {
 }
 
 /**
- * 레벨 올리기. 새로 배우는 구현 기술이 있으면 원작처럼 빈 슬롯에 넣고,
- * 4개가 차 있으면 가장 오래된 기술을 잊는다. 그다음 진화 조건을 확인한다.
+ * 레벨별 기술을 배우고 해당 레벨에서 진화한다. 장착 칸이 가득 차도 배운 기술은 남긴다.
  * 반환: { learned: 새로 배운 기술 이름[], evolutions: [{from, to}] }
  */
 export function levelUp(mon, amount, rng) {
   const from = mon.level;
   const to = Math.min(MAX_LEVEL, from + amount);
-  mon.level = to;
+  mon.learnedMoves = knownMoveIds(mon);
   const learned = [];
-  for (const moveId of movesLearnedBetween(mon.speciesId, from, to)) {
-    if (mon.moves.includes(moveId)) continue;
-    if (mon.moves.length >= 4) mon.moves.shift();
-    mon.moves.push(moveId);
-    learned.push(getMove(moveId).name);
+  const evolutions = [];
+  for (let level = Math.min(from + 1, to); level <= to; level++) {
+    mon.level = level;
+    const newMoves = movesLearnedBetween(mon.speciesId, level - 1, level);
+    const stages = evolveIfReady(mon, rng);
+    evolutions.push(...stages);
+    for (const stage of stages) {
+      newMoves.push(...(getSpecies(stage.to).evolutionMoves ?? []), ...movesLearnedBetween(stage.to, level - 1, level));
+    }
+    for (const id of newMoves) {
+      if (mon.learnedMoves.includes(id)) continue;
+      mon.learnedMoves.push(id);
+      if (mon.moves.length === MOVE_SLOTS && !mon.manualMoves) mon.moves.shift();
+      if (mon.moves.length < MOVE_SLOTS) mon.moves.push(id);
+      learned.push(getMove(id).name);
+    }
   }
-  const evolutions = evolveIfReady(mon, rng);
   return { learned, evolutions };
 }
 
 /** 화면 기록용 문장 */
 export function growthLines(result) {
-  const lines = result.learned.map((m) => `  새 기술 ${m}을(를) 배웠다!`);
-  for (const e of result.evolutions) lines.push(`  ${getSpecies(e.from).name}은(는) ${getSpecies(e.to).name}(으)로 진화했다!`);
+  const lines = result.evolutions.map((e) => `  ${getSpecies(e.from).name}은(는) ${getSpecies(e.to).name}(으)로 진화했다!`);
+  lines.push(...result.learned.map((m) => `  새 기술 ${m}을(를) 배웠다!`));
   return lines;
 }

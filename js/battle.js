@@ -6,7 +6,7 @@
 // 출력: 승리/패배/무승부, 개체별 남은 HP, 전투 기록
 // 일반전·사건전·승진전·비주기전이 모두 이 엔진 하나를 사용한다.
 // ============================================================
-import { getSpecies, getMove, typeMultiplier, typeName, TRANSFORM_MOVE_ID } from './data.js';
+import { getSpecies, getMove, typeMultiplier, typeName, MOVE_SLOTS, TRANSFORM_MOVE_ID } from './data.js';
 import { nextRandom, randInt } from './rng.js';
 import { chooseMove } from './battleAI.js';
 
@@ -64,7 +64,7 @@ export function makeCombatant(mon, hp) {
     name: sp.name,
     type: sp.gameType,
     level: mon.level,
-    moves: mon.moves.filter((id) => getMove(id)?.usable).slice(0, 4),
+    moves: mon.moves.filter((id) => getMove(id)?.usable).slice(0, MOVE_SLOTS),
     stats,
     hp: hp == null ? stats.maxHp : Math.max(0, Math.min(stats.maxHp, hp)),
   };

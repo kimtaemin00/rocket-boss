@@ -5,6 +5,7 @@ import types from '../data/types.json' with { type: 'json' };
 import encounters from '../data/encounters.json' with { type: 'json' };
 
 export const SPECIES = new Map(pokemon.map((p) => [p.id, p]));
+export const MOVE_SLOTS = 4;
 export const TRANSFORM_MOVE_ID = 144;
 export const MOVES = {
   ...moves,
@@ -40,10 +41,10 @@ export function typeName(type) {
 
 /**
  * 해당 레벨에서 장착할 기본 기술(최대 4개).
- * 1·2세대 레벨업 습득 기록 중 전투에서 구현된 기술만 고르고,
+ * 여러 버전의 레벨업 습득 기록 중 전투에서 구현된 기술만 고르고,
  * 원작처럼 가장 최근에 배운 4개를 장착한다.
  * 레벨 조건을 만족하는 기술이 없으면 가장 먼저 배우는 구현 기술,
- * 그것도 없으면 1·2세대 기술머신 기록 중 위력이 가장 높은 구현 기술을 쓴다.
+ * 그것도 없으면 기술머신·교습 기록 중 위력이 가장 높은 구현 기술을 쓴다.
  */
 export function defaultMoves(speciesId, level) {
   const sp = getSpecies(speciesId);
@@ -51,7 +52,7 @@ export function defaultMoves(speciesId, level) {
   for (const [moveId, lv] of sp.levelUpMoves) {
     if (lv <= level && isBattleMove(moveId) && !learned.includes(moveId)) learned.push(moveId);
   }
-  if (learned.length) return learned.slice(-4);
+  if (learned.length) return learned.slice(-MOVE_SLOTS);
   const firstLevelUp = sp.levelUpMoves.find(([m]) => isBattleMove(m));
   if (firstLevelUp) return [firstLevelUp[0]];
   const machine = sp.machineMoves.filter(isBattleMove).sort((a, b) => MOVES[b].power - MOVES[a].power);
