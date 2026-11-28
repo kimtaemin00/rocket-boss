@@ -1,5 +1,5 @@
 {
- "note": "현장 출현표는 tools/build-encounters.mjs 로 생성. 트레이너 편성은 GDD 16·23쪽.",
+ "note": "현장 출현표와 트레이너 편성. 승진전 상대 레벨은 플레이어 파티 최고 레벨에 각 보정값을 더하고 최소 레벨을 적용한다.",
  "field": {
   "rareChance": 0.1,
   "levelCap": 65,
@@ -752,85 +752,59 @@
    "name": "선임 대원",
    "sprite": "senior",
    "ai": "normal",
-   "team": [
-    [
-     19,
-     10
-    ]
+   "promotion": [
+    { "speciesId": 19, "minLevel": 4, "levelOffset": -8, "moves": [33, 98, 55] },
+    { "speciesId": 41, "minLevel": 4, "levelOffset": -8, "moves": [17, 44] },
+    { "speciesId": 27, "minLevel": 4, "levelOffset": -7, "moves": [10, 189, 40] },
+    { "speciesId": 23, "minLevel": 5, "levelOffset": -6, "moves": [51, 44] }
    ]
   },
   "fieldLeader": {
    "name": "현장 조장",
    "sprite": "leader",
    "ai": "normal",
-   "team": [
-    [
-     20,
-     15
-    ]
+   "promotion": [
+    { "speciesId": 81, "minLevel": 7, "levelOffset": -10, "moves": [84, 129] },
+    { "speciesId": 42, "minLevel": 8, "levelOffset": -9, "moves": [17, 44, 211] },
+    { "speciesId": 67, "minLevel": 9, "levelOffset": -8, "moves": [2, 29, 189] },
+    { "speciesId": 20, "minLevel": 11, "levelOffset": -6, "moves": [158, 98, 55, 247] }
    ]
   },
   "petrel": {
    "name": "람다",
    "sprite": "petrel",
-   "ai": "normal",
-   "team": [
-    [
-     42,
-     20
-    ],
-    [
-     41,
-     18
-    ]
+   "ai": "boss",
+   "promotion": [
+    { "speciesId": 42, "minLevel": 10, "levelOffset": -12, "moves": [72, 44, 17, 211] },
+    { "speciesId": 171, "minLevel": 12, "levelOffset": -11, "moves": [127, 209, 36] },
+    { "speciesId": 89, "minLevel": 13, "levelOffset": -11, "moves": [124, 8, 202] },
+    { "speciesId": 94, "minLevel": 14, "levelOffset": -9, "moves": [122, 8, 7, 9] },
+    { "speciesId": 149, "minLevel": 18, "levelOffset": -4, "moves": [225, 17, 9, 211] }
    ]
   },
   "archer": {
    "name": "아폴로",
    "sprite": "archer",
    "ai": "boss",
-   "team": [
-    [
-     109,
-     30
-    ],
-    [
-     20,
-     28
-    ]
+   "promotion": [
+    { "speciesId": 229, "minLevel": 15, "levelOffset": -12, "moves": [242, 53, 188, 231] },
+    { "speciesId": 196, "minLevel": 16, "levelOffset": -11, "moves": [60, 247, 98, 231] },
+    { "speciesId": 214, "minLevel": 17, "levelOffset": -10, "moves": [224, 249, 30] },
+    { "speciesId": 208, "minLevel": 19, "levelOffset": -8, "moves": [231, 89, 242, 88] },
+    { "speciesId": 248, "minLevel": 23, "levelOffset": -3, "moves": [157, 242, 89, 57] }
    ]
   },
   "giovanni": {
    "name": "비주기",
    "sprite": "giovanni",
    "ai": "boss",
-   "team": [
-    [
-     34,
-     37
-    ],
-    [
-     20,
-     35
-    ],
-    [
-     42,
-     35
-    ]
-   ],
-   "original": [
-    [
-     34,
-     40
-    ],
-    [
-     20,
-     38
-    ],
-    [
-     42,
-     38
-    ]
+   "promotion": [
+    { "speciesId": 53, "minLevel": 22, "levelOffset": -12, "moves": [163, 61, 85, 247] },
+    { "speciesId": 34, "minLevel": 23, "levelOffset": -11, "moves": [89, 58, 9, 247] },
+    { "speciesId": 51, "minLevel": 25, "levelOffset": -9, "moves": [89, 157, 188, 163] },
+    { "speciesId": 208, "minLevel": 26, "levelOffset": -8, "moves": [231, 89, 242, 225] },
+    { "speciesId": 130, "minLevel": 28, "levelOffset": -5, "moves": [57, 58, 85, 44] },
+    { "speciesId": 150, "minLevel": 33, "levelOffset": 1, "moves": [94, 58, 85, 247] }
    ]
   },
   "police": {

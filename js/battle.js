@@ -211,8 +211,10 @@ export function submitTurn(battle, action, rng, enemyChooser = chooseMove) {
 
   battle.log.push(`── 턴 ${battle.turn} ──`);
 
-  // 1. 적 행동 선택 (알고리즘 B). 적은 스스로 교체하지 않는다.
-  const enemySlot = enemyChooser(activeOf(battle.enemy), activeOf(battle.player), battle.aiType, rng);
+  // 1. 승진전 상대는 교체로 들어올 포켓몬을 상대로 기술을 고른다.
+  const target = battle.kind === 'promotion' && action.type === 'switch'
+    ? battle.player.team[action.index] : activeOf(battle.player);
+  const enemySlot = enemyChooser(activeOf(battle.enemy), target, battle.aiType, rng);
 
   // 2. 교체는 기술보다 먼저 처리 (자발적 교체 = 이번 턴 소모)
   const actions = [];

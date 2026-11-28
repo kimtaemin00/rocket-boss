@@ -1,15 +1,24 @@
-// 상대 편성 만들기 (GDD 23쪽 적 편성표 + data/encounters.json)
+// 상대 편성 만들기 (data/encounters.json)
 import { ENCOUNTERS, defaultMoves, getSpecies } from './data.js';
 import { nextRandom, pick } from './rng.js';
+import { MAX_LEVEL } from './party.js';
 
 export const RAID_LEVEL_BOOST = 3;
 
-export function enemyMon(speciesId, level, index) {
-  return { uid: `e${index}-${speciesId}`, speciesId, level, moves: defaultMoves(speciesId, level) };
+export function enemyMon(speciesId, level, index, moves = defaultMoves(speciesId, level)) {
+  return { uid: `e${index}-${speciesId}`, speciesId, level, moves: [...moves] };
 }
 
 export function teamFrom(list) {
   return list.map(([sp, lv], i) => enemyMon(sp, lv, i));
+}
+
+export function buildPromotionTeam(trainer, party) {
+  const highestLevel = Math.max(...party.map((mon) => mon.level));
+  return trainer.promotion.map(({ speciesId, minLevel, levelOffset, moves }, index) => {
+    const level = Math.min(MAX_LEVEL, Math.max(minLevel, highestLevel + levelOffset));
+    return enemyMon(speciesId, level, index, moves);
+  });
 }
 
 /**

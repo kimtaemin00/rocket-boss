@@ -135,6 +135,10 @@ img.pixel { image-rendering: pixelated; image-rendering: crisp-edges; }
 .choice span { color: var(--sub); font-size: 0.85rem; }
 .choice[disabled] { opacity: 0.5; cursor: not-allowed; }
 .choice .lack { color: var(--red); font-weight: 700; }
+.move-prep { padding: 8px 0; border-bottom: 1px solid var(--line); }
+.move-prep summary { cursor: pointer; font-weight: 700; }
+.move-prep label, .move-prep .btn { margin-top: 8px; }
+.move-prep label { display: block; }
 
 /* 하단 고정 행동 + 메뉴 */
 .dock {

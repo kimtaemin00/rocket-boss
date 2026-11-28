@@ -5,6 +5,14 @@ import { randInt } from './rng.js';
 
 export const MAX_LEVEL = 100;
 
+export function promotionMoveOptions(mon) {
+  return getSpecies(mon.speciesId).machineMoves
+    .filter((id) => !mon.moves.includes(id))
+    .map(getMove)
+    .filter((move) => move?.usable && move.power <= 100)
+    .sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+}
+
 export function createMon(state, speciesId, level) {
   const uid = state ? `m${state.nextUid++}` : `tmp-${speciesId}-${level}`;
   return { uid, speciesId, level, moves: defaultMoves(speciesId, level) };

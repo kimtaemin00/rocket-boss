@@ -1,12 +1,12 @@
 // 화면 그리기 (상태 → HTML). 계산은 하지 않고 game/ 모듈의 결과만 보여준다.
-import { STARTER_IDS, getSpecies } from '../data.js';
+import { STARTER_IDS, getMove, getSpecies, typeName } from '../data.js';
 import { calcStats } from '../battle.js';
 import { evaluatePokemon, calculatePartyPower, RANKS, checkPromotion } from '../rules.js';
 import { capacityFor } from '../rewards.js';
 import { EVENTS, LEGEND_TIP_COST, canBuyLegendTip, canResumeLegendTrail } from '../events.js';
-import { MAX_LEVEL } from '../party.js';
-import { lootPreview, ACTS_PER_YEAR, TRAINING_LEVELS } from '../state.js';
-import { trainerSpec } from '../encounter.js';
+import { MAX_LEVEL, promotionMoveOptions } from '../party.js';
+import { lootPreview, ACTS_PER_YEAR, TRAINING_LEVELS, PROMOTION_MOVE_COST } from '../state.js';
+import { buildPromotionTeam, trainerSpec } from '../encounter.js';
 import { sortRecords } from '../ranking.js';
 import { esc, won, typeBadge, monImg, trainerImg, journey, monRow, moveLine, lines } from './components.js';
 
@@ -114,7 +114,7 @@ export function renderBase(state) {
     <h3>다음 승진: ${esc(RANKS[state.rank + 1]?.name ?? '-')}</h3>
     <div class="bar ${rv.eligible ? 'ok' : ''}" role="progressbar" aria-valuenow="${rv.power}" aria-valuemax="${rv.required}"><i style="width:${pct}%"></i></div>
     <p class="small" style="margin:6px 0 0">현재 <b>${rv.power}</b> / 기준 ${rv.required}점 · ${rv.eligible ? '<b style="color:var(--green)">연말 승진전 도전 가능</b>' : `<b style="color:var(--red)">${rv.shortfall}점 부족</b>`}
-    ${t ? ` · 상대 ${esc(t.name)} (${t.team.map(([s, l]) => `${esc(getSpecies(s).name)} Lv.${l}`).join(', ')})` : ''}</p>
+    ${t ? ` · 상대 ${esc(t.name)} · 포켓몬 ${t.promotion.length}마리` : ''}</p>
   </section>
   ${showTrail ? `<section class="card"><h3>불탄탑의 전설</h3>
     <button class="btn ghost" data-act="legendTip" ${!resumeTrail && state.money < LEGEND_TIP_COST ? 'disabled' : ''}>${resumeTrail ? '다시 추적하기' : `목격 정보 얻기 · ${won(LEGEND_TIP_COST)}`}</button></section>` : ''}
@@ -203,10 +203,12 @@ export function renderEvent(state) {
 }
 
 // ---------------- 연말 심사 ----------------
-export function renderReview(state) {
+export function renderReview(state, ui = {}) {
   const rv = state.review;
   const t = rv.trainerKey ? trainerSpec(rv.trainerKey) : null;
+  const opponents = t ? buildPromotionTeam(t, state.party) : [];
   const tried = state.promotionTriedYear === state.year;
+  const canFight = rv.eligible && !tried;
   const pct = rv.required ? Math.min(100, Math.round((rv.power / rv.required) * 100)) : 100;
   const html = `<section class="card">
     <p class="eyebrow">${state.year}년 차 연말</p><h2>승진 심사</h2>
@@ -217,9 +219,33 @@ export function renderReview(state) {
     <div class="bar ${rv.eligible ? 'ok' : ''}" style="margin-top:10px"><i style="width:${pct}%"></i></div>
     <p>${rv.eligible ? `<b style="color:var(--green)">기준 ${rv.required}점 충족!</b> 승진전에서 이기면 승진합니다.` : `승진 기준 ${rv.required}점까지 <b style="color:var(--red)">${rv.shortfall}점 부족</b>`}</p>
   </section>
-  ${t ? `<section class="card"><div style="float:right">${trainerImg(t.sprite, 'height="96"')}</div><p class="eyebrow">승진전 상대</p><h3>${esc(t.name)}</h3>
-    <div class="mons" style="clear:none">${t.team.map(([s, l]) => monRow({ speciesId: s, level: l })).join('')}</div></section>` : ''}`;
-  const canFight = rv.eligible && !tried;
+  ${t ? `<section class="card"><div style="float:right">${trainerImg(t.sprite, 'height="96"')}</div><p class="eyebrow">승진전 상대</p><h3>${esc(t.name)} · ${opponents.length}마리</h3>
+    <p class="small muted">파티 최고 레벨에 맞춰 조정된 편성입니다.</p>
+    <div class="mons" style="clear:none">${opponents.map((mon) => monRow(mon)).join('')}</div></section>` : ''}
+  ${canFight ? `<section class="card">
+    <label for="promotion-lead">승진전 선봉</label>
+    <select id="promotion-lead" class="text">${state.party.map((mon, index) => {
+      const sp = getSpecies(mon.speciesId);
+      return `<option value="${index}" ${ui.promotionLead === index ? 'selected' : ''}>${esc(sp.name)} · Lv.${mon.level} · ${esc(typeName(sp.gameType))}</option>`;
+    }).join('')}</select></section>` : ''}
+  ${canFight && state.rank >= 1 ? `<section class="card"><h3>기술 교습</h3>
+    ${rv.notice ? `<p class="notice info">${esc(rv.notice)}</p>` : ''}
+    ${state.party.map((mon, index) => {
+      const moves = promotionMoveOptions(mon);
+      if (!moves.length) return '';
+      const sp = getSpecies(mon.speciesId);
+      return `<details class="move-prep" ${ui.movePrep === index ? 'open' : ''}>
+        <summary>${esc(sp.name)} · Lv.${mon.level}</summary>
+        <label for="prepare-slot-${index}">바꿀 기술</label>
+        <select id="prepare-slot-${index}" class="text" data-prepare-slot>
+          ${mon.moves.length < 4 ? `<option value="${mon.moves.length}">빈 기술 칸에 추가</option>` : ''}
+          ${mon.moves.map((id, slot) => `<option value="${slot}">${esc(getMove(id).name)}</option>`).join('')}</select>
+        <label for="prepare-move-${index}">배울 기술</label>
+        <select id="prepare-move-${index}" class="text" data-prepare-move>${moves.map((move) =>
+          `<option value="${move.id}">${esc(move.name)} · ${esc(typeName(move.type))} · 위력 ${move.power}</option>`).join('')}</select>
+        <button class="btn ghost" data-act="preparePromotionMove" data-index="${index}" ${state.money < PROMOTION_MOVE_COST ? 'disabled' : ''}>배우기 · ${won(PROMOTION_MOVE_COST)}</button>
+      </details>`;
+    }).join('')}</section>` : ''}`;
   const dock = canFight
     ? `<div class="btn-row"><button class="btn primary" data-act="promotionBattle">승진전 시작</button><button class="btn ghost" data-act="nextYear">도전하지 않고 다음 해</button></div>`
     : `<button class="btn primary block" data-act="nextYear">다음 해로</button>`;

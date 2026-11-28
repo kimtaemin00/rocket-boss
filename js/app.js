@@ -19,7 +19,10 @@ let saveStatus = null; // 'ok' | 'fail'
 let busy = false;
 let retreatQueued = false;
 let autoTimer;
-const ui = { view: 'title', starterSel: 19, nameInput: '로켓단원', lootSel: 0, trainingOpen: false, switchOpen: false, auto: false, fast: false };
+const ui = {
+  view: 'title', starterSel: 19, nameInput: '로켓단원', lootSel: 0,
+  trainingOpen: false, switchOpen: false, auto: false, fast: false, promotionLead: 0, movePrep: null,
+};
 
 const titleCtx = () => {
   const l = loadGame();
@@ -44,7 +47,7 @@ function screenView() {
     case 'switch': return renderBattle(state, ui);
     case 'loot': return renderLoot(state, ui);
     case 'event': return renderEvent(state);
-    case 'review': return renderReview(state);
+    case 'review': return renderReview(state, ui);
     case 'ending': return renderEnding(state, ranking);
     default: return { html: `<section class="card">알 수 없는 화면 ${state.screen}</section>`, dock: '' };
   }
@@ -82,6 +85,10 @@ async function act(action) {
   state = res.state;
   persist();
   if (state.screen !== 'base') ui.trainingOpen = false;
+  if (state.screen !== 'review') {
+    ui.promotionLead = 0;
+    ui.movePrep = null;
+  }
   if (!state.loot) ui.lootSel = 0;
   if (['move', 'switch', 'retreat'].includes(action.type)) ui.switchOpen = false;
   const b = state.battle;
@@ -99,7 +106,7 @@ async function act(action) {
   }
   if (b?.phase === 'over' || !b) ui.auto = false;
   render();
-  window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
+  if (action.type !== 'preparePromotionMove') window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
   if (ui.auto) autoTimer = setTimeout(autoStep, 120);
 }
 
@@ -178,6 +185,14 @@ document.addEventListener('click', (e) => {
   if (d.action != null) action.action = d.action;
   if (d.approve != null) action.approve = d.approve === '1';
   if (d.species != null) { action.speciesId = Number(d.species); action.playerName = ui.nameInput; }
+  if (d.act === 'promotionBattle') action.index = Number(root.querySelector('#promotion-lead').value);
+  if (d.act === 'preparePromotionMove') {
+    const panel = btn.closest('details');
+    ui.promotionLead = Number(root.querySelector('#promotion-lead').value);
+    ui.movePrep = action.index;
+    action.slot = Number(panel.querySelector('[data-prepare-slot]').value);
+    action.moveId = Number(panel.querySelector('[data-prepare-move]').value);
+  }
   btn.disabled = true; // 연속 클릭 방지 (dispatch도 다시 검증한다)
   act(action);
 });

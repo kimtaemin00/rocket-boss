@@ -10,7 +10,7 @@
 // ============================================================
 import { STARTER_IDS, SPECIES, MOVES, getSpecies, getMove } from './data.js';
 import { createRng } from './rng.js';
-import { createMon, levelUp, growthLines, MAX_LEVEL } from './party.js';
+import { createMon, levelUp, growthLines, MAX_LEVEL, promotionMoveOptions } from './party.js';
 import { createBattle, submitTurn, playerHpList } from './battle.js';
 import { rollSteal } from './rewards.js';
 import {
@@ -18,7 +18,7 @@ import {
 } from './rewards.js';
 import { EVENTS, selectEvent, registerRetries, LEGEND_TIP_COST, canBuyLegendTip, buyLegendTip, canResumeLegendTrail, scheduleLegendRematch } from './events.js';
 import { RANKS, FINAL_RANK, calculatePartyPower, checkPromotion, applyPromotionResult } from './rules.js';
-import { buildFieldEncounter, teamFrom, trainerSpec } from './encounter.js';
+import { buildFieldEncounter, buildPromotionTeam, teamFrom, trainerSpec } from './encounter.js';
 
 export const SCHEMA_VERSION = 1;
 export const CATALOG_VERSION = `species${SPECIES.size}-moves${Object.keys(MOVES).length}`;
@@ -28,6 +28,7 @@ export const START_LEVEL = 8;
 export const FIELD_WIN_MONEY = 100;
 export const FIELD_WIN_WANTED = 8;
 export const TRAINING_LEVELS = 3;
+export const PROMOTION_MOVE_COST = 200;
 
 /** 화면 상태별로 허용되는 행동 (그 밖의 행동은 모두 거부) */
 export const ALLOWED_ACTIONS = {
@@ -37,7 +38,7 @@ export const ALLOWED_ACTIONS = {
   switch: ['forceSwitch', 'retreat'],
   loot: ['lootDecide', 'lootReplace', 'legendRelease'],
   event: ['eventChoice', 'eventContinue'],
-  review: ['promotionBattle', 'nextYear'],
+  review: ['preparePromotionMove', 'promotionBattle', 'nextYear'],
   ending: [],
 };
 // 'ranking'(명예의 전당)은 현재 판의 상태를 바꾸지 않는 보기 화면이라 UI에서만 전환한다.
@@ -285,13 +286,28 @@ const HANDLERS = {
     finishActivity(d);
   },
 
-  promotionBattle(d) {
+  preparePromotionMove(d, { index, slot, moveId }) {
+    if (d.rank < 1 || !d.review?.eligible || d.promotionTriedYear === d.year) fail('지금은 승진전 기술을 준비할 수 없다');
+    const mon = d.party[index];
+    if (!Number.isInteger(index) || !mon) fail('기술을 배울 포켓몬을 골라야 한다');
+    if (!Number.isInteger(slot) || slot < 0 || slot >= 4 || slot > mon.moves.length) fail('기술을 넣을 자리가 없다');
+    const move = promotionMoveOptions(mon).find((m) => m.id === moveId);
+    if (!move) fail('이 포켓몬이 배울 수 없는 기술이다');
+    if (d.money < PROMOTION_MOVE_COST) fail(`돈이 ${PROMOTION_MOVE_COST - d.money}원 부족하다`);
+    mon.moves[slot] = moveId;
+    d.money -= PROMOTION_MOVE_COST;
+    d.review.notice = `${getSpecies(mon.speciesId).name}의 새 기술: ${move.name}`;
+  },
+
+  promotionBattle(d, { index = 0 }) {
     const rv = d.review;
     if (!rv || !rv.eligible) fail(`승진 기준에 ${rv?.shortfall ?? '?'}점 부족하다`);
     if (d.promotionTriedYear === d.year) fail('승진전은 한 해에 한 번뿐이다');
+    if (!Number.isInteger(index) || !d.party[index]) fail('승진전에 내보낼 선봉을 골라야 한다');
     d.promotionTriedYear = d.year;
     const t = trainerSpec(rv.trainerKey);
-    d.battle = createBattle(d.party, teamFrom(t.team), {
+    const lineup = [d.party[index], ...d.party.filter((_, i) => i !== index)];
+    d.battle = createBattle(lineup, buildPromotionTeam(t, d.party), {
       kind: 'promotion', aiType: t.ai, title: `승진 심사 · ${RANKS[d.rank].short} → ${RANKS[d.rank + 1].short}`,
       opponent: { name: t.name, sprite: t.sprite },
     });
