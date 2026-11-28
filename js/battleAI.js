@@ -16,6 +16,7 @@ export const BEST_MOVE_RATE = 0.8;
 
 /** 예상 피해 (소수점 유지) */
 export function expectedDamage(attacker, defender, move) {
+  if (move.power == null) return 0;
   const eff = typeMultiplier(move.type, defender.type);
   if (eff === 0) return 0;
   const base = baseDamage(attacker.level, move.power, attacker.stats.atk, defender.stats.def);

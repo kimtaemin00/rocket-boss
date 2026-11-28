@@ -5,7 +5,11 @@ import types from '../data/types.json' with { type: 'json' };
 import encounters from '../data/encounters.json' with { type: 'json' };
 
 export const SPECIES = new Map(pokemon.map((p) => [p.id, p]));
-export const MOVES = moves;
+export const TRANSFORM_MOVE_ID = 144;
+export const MOVES = {
+  ...moves,
+  [TRANSFORM_MOVE_ID]: { ...moves[TRANSFORM_MOVE_ID], usable: true, reason: null },
+};
 export const TYPES = types;
 export const ENCOUNTERS = encounters;
 

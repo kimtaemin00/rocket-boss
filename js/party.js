@@ -1,15 +1,28 @@
 // 포켓몬 개체 생성과 성장 (GDD 7쪽 · 지시서 16항)
 // 개체 = { uid, speciesId, level, moves[] }. 전투 밖에서는 HP를 저장하지 않는다(매 전투 최대 HP로 시작).
-import { defaultMoves, movesLearnedBetween, getMove, getSpecies } from './data.js';
+import { defaultMoves, movesLearnedBetween, getMove, getSpecies, SPECIES } from './data.js';
 import { randInt } from './rng.js';
 
 export const MAX_LEVEL = 100;
+export const PROMOTION_LESSON_LIMIT = 5;
+
+const machineAvailability = new Map();
+for (const mon of SPECIES.values()) {
+  for (const id of mon.machineMoves) machineAvailability.set(id, (machineAvailability.get(id) ?? 0) + 1);
+}
+
+function lessonPrice(move) {
+  if (move.power >= 100 || machineAvailability.get(move.id) <= 6) return 550;
+  if (move.power >= 90) return 450;
+  return move.power >= 75 ? 300 : 200;
+}
 
 export function promotionMoveOptions(mon) {
   return getSpecies(mon.speciesId).machineMoves
     .filter((id) => !mon.moves.includes(id))
     .map(getMove)
-    .filter((move) => move?.usable && move.power <= 100)
+    .filter((move) => move?.usable && move.power > 0 && move.power <= 100)
+    .map((move) => ({ ...move, price: lessonPrice(move) }))
     .sort((a, b) => a.name.localeCompare(b.name, 'ko'));
 }
 

@@ -10,13 +10,13 @@
 // ============================================================
 import { STARTER_IDS, SPECIES, MOVES, getSpecies, getMove } from './data.js';
 import { createRng } from './rng.js';
-import { createMon, levelUp, growthLines, MAX_LEVEL, promotionMoveOptions } from './party.js';
+import { createMon, levelUp, growthLines, MAX_LEVEL, promotionMoveOptions, PROMOTION_LESSON_LIMIT } from './party.js';
 import { createBattle, submitTurn, playerHpList } from './battle.js';
 import { rollSteal } from './rewards.js';
 import {
   previewLoot, applySell, applyDonate, applyRecruitEmpty, applyRecruitReplace, findLowestScoreIndex, capacityFor,
 } from './rewards.js';
-import { EVENTS, selectEvent, registerRetries, LEGEND_TIP_COST, canBuyLegendTip, buyLegendTip, canResumeLegendTrail, scheduleLegendRematch } from './events.js';
+import { EVENTS, reserve, selectEvent, registerRetries, LEGEND_TIP_COST, canBuyLegendTip, buyLegendTip, canResumeLegendTrail, scheduleLegendRematch } from './events.js';
 import { RANKS, FINAL_RANK, calculatePartyPower, checkPromotion, applyPromotionResult } from './rules.js';
 import { buildFieldEncounter, buildPromotionTeam, teamFrom, trainerSpec } from './encounter.js';
 
@@ -28,15 +28,14 @@ export const START_LEVEL = 8;
 export const FIELD_WIN_MONEY = 100;
 export const FIELD_WIN_WANTED = 8;
 export const TRAINING_LEVELS = 3;
-export const PROMOTION_MOVE_COST = 200;
 
 /** 화면 상태별로 허용되는 행동 (그 밖의 행동은 모두 거부) */
 export const ALLOWED_ACTIONS = {
   start: ['chooseStarter'],
   base: ['field', 'train', 'legendTip'],
   battle: ['move', 'switch', 'retreat', 'battleContinue'],
-  switch: ['forceSwitch', 'retreat'],
-  loot: ['lootDecide', 'lootReplace', 'legendRelease'],
+  switch: ['forceSwitch', 'switch', 'keepPokemon', 'retreat'],
+  loot: ['lootDecide', 'lootReplace', 'legendRelease', 'giftRelease'],
   event: ['eventChoice', 'eventContinue'],
   review: ['preparePromotionMove', 'promotionBattle', 'nextYear'],
   ending: [],
@@ -158,8 +157,12 @@ const HANDLERS = {
   },
 
   switch(d, { index }) {
-    if (d.battle.phase !== 'choose') fail('지금은 교체할 수 없다');
+    if (!['choose', 'afterKnockout'].includes(d.battle.phase)) fail('지금은 교체할 수 없다');
     runTurn(d, { type: 'switch', index });
+  },
+
+  keepPokemon(d) {
+    runTurn(d, { type: 'keepPokemon' });
   },
 
   forceSwitch(d, { index }) {
@@ -213,7 +216,7 @@ const HANDLERS = {
     if (loot.pendingReplace) fail('교체 여부를 먼저 정해야 한다');
     const cand = loot.candidates[index];
     if (!cand) fail('없는 후보');
-    const allowed = loot.mode === 'legend' ? ['recruit'] : ['sell', 'donate', 'recruit'];
+    const allowed = loot.mode === 'field' ? ['sell', 'donate', 'recruit'] : ['recruit'];
     if (!allowed.includes(action)) fail('허용되지 않는 처리 방법');
     const name = getSpecies(cand.speciesId).name;
     if (action === 'sell') {
@@ -254,6 +257,12 @@ const HANDLERS = {
     return finishLoot(d, [`${getSpecies(d.flags.legend.target).name}을(를) 보내 주었다. 두 활동 뒤부터 다시 추적한다.`], 'released');
   },
 
+  giftRelease(d) {
+    if (d.loot?.mode !== 'gift' || d.loot.resolved || d.loot.pendingReplace) fail('지금은 포켓몬을 보내 줄 수 없다');
+    const name = getSpecies(d.loot.candidates[0].speciesId).name;
+    return finishLoot(d, [`${name}을(를) 숲으로 보내 주었다.`], 'released');
+  },
+
   eventChoice(d, { choiceId }) {
     const ev = d.event;
     if (!ev || ev.result) fail('선택할 사건이 없다');
@@ -263,6 +272,11 @@ const HANDLERS = {
     if (choice.cost && d.money < choice.cost) fail(`돈이 ${choice.cost - d.money}원 부족하다`);
     const res = def.choose(d, ev, choiceId, d.rng);
     ev.notice = null;
+    if (res.recruit) {
+      d.loot = { mode: 'gift', candidates: [res.recruit], resolved: false, pendingReplace: null, steal: null };
+      d.screen = 'loot';
+      return;
+    }
     if (res.battle) {
       const t = res.battle.trainerKey ? trainerSpec(res.battle.trainerKey) : null;
       const team = res.battle.team ?? teamFrom(t.team);
@@ -288,14 +302,17 @@ const HANDLERS = {
 
   preparePromotionMove(d, { index, slot, moveId }) {
     if (d.rank < 1 || !d.review?.eligible || d.promotionTriedYear === d.year) fail('지금은 승진전 기술을 준비할 수 없다');
+    const used = d.review.lessonsUsed ?? 0;
+    if (used >= PROMOTION_LESSON_LIMIT) fail('이번 승진전의 기술 교습을 모두 사용했다');
     const mon = d.party[index];
     if (!Number.isInteger(index) || !mon) fail('기술을 배울 포켓몬을 골라야 한다');
     if (!Number.isInteger(slot) || slot < 0 || slot >= 4 || slot > mon.moves.length) fail('기술을 넣을 자리가 없다');
     const move = promotionMoveOptions(mon).find((m) => m.id === moveId);
     if (!move) fail('이 포켓몬이 배울 수 없는 기술이다');
-    if (d.money < PROMOTION_MOVE_COST) fail(`돈이 ${PROMOTION_MOVE_COST - d.money}원 부족하다`);
+    if (d.money < move.price) fail(`돈이 ${move.price - d.money}원 부족하다`);
     mon.moves[slot] = moveId;
-    d.money -= PROMOTION_MOVE_COST;
+    d.money -= move.price;
+    d.review.lessonsUsed = used + 1;
     d.review.notice = `${getSpecies(mon.speciesId).name}의 새 기술: ${move.name}`;
   },
 
@@ -333,7 +350,7 @@ function startActivity(d) {
 function runTurn(d, action) {
   const res = submitTurn(d.battle, action, d.rng);
   if (!res.ok) fail(res.error);
-  if (d.battle.phase === 'forceSwitch') d.screen = 'switch';
+  if (['forceSwitch', 'afterKnockout'].includes(d.battle.phase)) d.screen = 'switch';
   else d.screen = 'battle';
   if (d.battle.phase === 'over') onBattleOver(d);
 }
@@ -400,9 +417,11 @@ function onBattleOver(d) {
 function finishLoot(d, lines, how) {
   const loot = d.loot;
   loot.resolved = true;
-  if (loot.mode === 'legend') {
-    if (how === 'recruited') d.flags.legend.status = 'caught';
-    else scheduleLegendRematch(d);
+  if (loot.mode !== 'field') {
+    if (loot.mode === 'legend') {
+      if (how === 'recruited') d.flags.legend.status = 'caught';
+      else scheduleLegendRematch(d);
+    }
     d.loot = null;
     d.event.result = { lines };
     d.screen = 'event';
@@ -415,6 +434,9 @@ function finishLoot(d, lines, how) {
 
 /** 활동 1회가 끝날 때마다 한 번: F(js/events.js의 selectEvent)로 사건 하나를 정해 사건 화면으로 */
 function startEvent(d) {
+  if (d.actNo >= 2 && !d.completedEvents.some((event) => event.id === 'mewEncounter')) {
+    reserve(d, 'mewEncounter', d.actNo);
+  }
   const draw = selectEvent(d, d.rng);
   d.event = { id: draw.eventId, source: draw.source, stage: 'choice', data: {}, result: null, notice: null, draw };
   d.stats.events[draw.eventId] = (d.stats.events[draw.eventId] || 0) + 1;

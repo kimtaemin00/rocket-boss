@@ -4,8 +4,8 @@ import { calcStats } from '../battle.js';
 import { evaluatePokemon, calculatePartyPower, RANKS, checkPromotion } from '../rules.js';
 import { capacityFor } from '../rewards.js';
 import { EVENTS, LEGEND_TIP_COST, canBuyLegendTip, canResumeLegendTrail } from '../events.js';
-import { MAX_LEVEL, promotionMoveOptions } from '../party.js';
-import { lootPreview, ACTS_PER_YEAR, TRAINING_LEVELS, PROMOTION_MOVE_COST } from '../state.js';
+import { MAX_LEVEL, promotionMoveOptions, PROMOTION_LESSON_LIMIT } from '../party.js';
+import { lootPreview, ACTS_PER_YEAR, TRAINING_LEVELS } from '../state.js';
 import { buildPromotionTeam, trainerSpec } from '../encounter.js';
 import { sortRecords } from '../ranking.js';
 import { esc, won, typeBadge, monImg, trainerImg, journey, monRow, moveLine, lines } from './components.js';
@@ -145,9 +145,11 @@ export function renderLoot(state, ui) {
   const cand = loot.candidates[sel];
   const sp = getSpecies(cand.speciesId);
   const legend = loot.mode === 'legend';
+  const gift = loot.mode === 'gift';
   const head = legend
     ? `<p class="eyebrow">전설의 포켓몬</p><h2>${esc(sp.name)}을(를) 영입할 수 있다!</h2>`
-    : `<p class="eyebrow">강탈 성공</p><h2>${loot.pendingReplace ? '포켓몬 교체' : '포켓몬 한 마리를 고르세요'}</h2>`;
+    : gift ? '<h2>뮤처럼 보였던 포켓몬의 정체는 메타몽!</h2>'
+      : `<p class="eyebrow">강탈 성공</p><h2>${loot.pendingReplace ? '포켓몬 교체' : '포켓몬 한 마리를 고르세요'}</h2>`;
   let body;
   if (loot.pendingReplace) {
     const old = state.party[loot.pendingReplace.replaceIndex];
@@ -166,8 +168,8 @@ export function renderLoot(state, ui) {
       return `<button class="loot-card" data-ui="loot:${i}" aria-pressed="${i === sel}">${monImg(c.speciesId)}<b>${esc(species.name)}</b><div class="small muted">Lv.${c.level} · 전투력 ${evaluatePokemon(c.speciesId, c.level).power}</div>${typeBadge(species.gameType)}</button>`;
     }).join('')}</div></section>`;
   const recruit = `<button class="btn primary col" data-act="lootDecide" data-index="${sel}" data-action="recruit">영입<span class="sub">${pv.recruit.full ? '정원 가득 · 교체 필요' : `전투력 +${pv.value.power}`}</span></button>`;
-  const dock = legend
-    ? `<div class="btn-row">${recruit}<button class="btn ghost" data-act="legendRelease">보내 주기</button></div>`
+  const dock = legend || gift
+    ? `<div class="btn-row">${recruit}<button class="btn ghost" data-act="${legend ? 'legendRelease' : 'giftRelease'}">보내 주기</button></div>`
     : `<div class="btn-row three">
         <button class="btn col" data-act="lootDecide" data-index="${sel}" data-action="sell">판매<span class="sub">+${won(pv.sell.money)}</span></button>
         <button class="btn col" data-act="lootDecide" data-index="${sel}" data-action="donate">헌납<span class="sub">+${won(pv.donate.money)} · 공적 +${pv.donate.fame}</span></button>
@@ -182,7 +184,8 @@ export function renderEvent(state) {
   const act = state.lastActivity;
   const actCard = act && ev.stage === 'choice' && !ev.result
     ? `<section class="card"><p class="eyebrow">활동 ${state.yearActs}/${ACTS_PER_YEAR} 결과</p><h3>${esc(act.title)}</h3>${lines(act.lines)}</section>` : '';
-  const sprite = def.sprite ? `<div style="float:right">${trainerImg(def.sprite, 'height="88"')}</div>` : '';
+  const art = def.sprite ? trainerImg(def.sprite, 'height="88"') : def.pokemonId ? monImg(def.pokemonId) : '';
+  const sprite = art ? `<div style="float:right">${art}</div>` : '';
   let body;
   let dock;
   if (ev.result) {
@@ -209,6 +212,7 @@ export function renderReview(state, ui = {}) {
   const opponents = t ? buildPromotionTeam(t, state.party) : [];
   const tried = state.promotionTriedYear === state.year;
   const canFight = rv.eligible && !tried;
+  const lessonsLeft = PROMOTION_LESSON_LIMIT - (rv.lessonsUsed ?? 0);
   const pct = rv.required ? Math.min(100, Math.round((rv.power / rv.required) * 100)) : 100;
   const html = `<section class="card">
     <p class="eyebrow">${state.year}년 차 연말</p><h2>승진 심사</h2>
@@ -229,10 +233,12 @@ export function renderReview(state, ui = {}) {
       return `<option value="${index}" ${ui.promotionLead === index ? 'selected' : ''}>${esc(sp.name)} · Lv.${mon.level} · ${esc(typeName(sp.gameType))}</option>`;
     }).join('')}</select></section>` : ''}
   ${canFight && state.rank >= 1 ? `<section class="card"><h3>기술 교습</h3>
+    <p class="small muted">이번 승진전 교습 ${lessonsLeft}/${PROMOTION_LESSON_LIMIT}회 남음</p>
     ${rv.notice ? `<p class="notice info">${esc(rv.notice)}</p>` : ''}
-    ${state.party.map((mon, index) => {
+    ${lessonsLeft > 0 ? state.party.map((mon, index) => {
       const moves = promotionMoveOptions(mon);
       if (!moves.length) return '';
+      const affordable = moves.some((move) => move.price <= state.money);
       const sp = getSpecies(mon.speciesId);
       return `<details class="move-prep" ${ui.movePrep === index ? 'open' : ''}>
         <summary>${esc(sp.name)} · Lv.${mon.level}</summary>
@@ -242,10 +248,10 @@ export function renderReview(state, ui = {}) {
           ${mon.moves.map((id, slot) => `<option value="${slot}">${esc(getMove(id).name)}</option>`).join('')}</select>
         <label for="prepare-move-${index}">배울 기술</label>
         <select id="prepare-move-${index}" class="text" data-prepare-move>${moves.map((move) =>
-          `<option value="${move.id}">${esc(move.name)} · ${esc(typeName(move.type))} · 위력 ${move.power}</option>`).join('')}</select>
-        <button class="btn ghost" data-act="preparePromotionMove" data-index="${index}" ${state.money < PROMOTION_MOVE_COST ? 'disabled' : ''}>배우기 · ${won(PROMOTION_MOVE_COST)}</button>
+          `<option value="${move.id}" ${move.price > state.money ? 'disabled' : ''}>${esc(move.name)} · ${esc(typeName(move.type))} · 위력 ${move.power} · ${won(move.price)}</option>`).join('')}</select>
+        <button class="btn ghost" data-act="preparePromotionMove" data-index="${index}" ${affordable ? '' : 'disabled'}>배우기</button>
       </details>`;
-    }).join('')}</section>` : ''}`;
+    }).join('') : ''}</section>` : ''}`;
   const dock = canFight
     ? `<div class="btn-row"><button class="btn primary" data-act="promotionBattle">승진전 시작</button><button class="btn ghost" data-act="nextYear">도전하지 않고 다음 해</button></div>`
     : `<button class="btn primary block" data-act="nextYear">다음 해로</button>`;

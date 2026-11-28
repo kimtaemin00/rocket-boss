@@ -6,7 +6,7 @@
 // 출력: 승리/패배/무승부, 개체별 남은 HP, 전투 기록
 // 일반전·사건전·승진전·비주기전이 모두 이 엔진 하나를 사용한다.
 // ============================================================
-import { getSpecies, getMove, typeMultiplier, typeName } from './data.js';
+import { getSpecies, getMove, typeMultiplier, typeName, TRANSFORM_MOVE_ID } from './data.js';
 import { nextRandom, randInt } from './rng.js';
 import { chooseMove } from './battleAI.js';
 
@@ -87,7 +87,7 @@ export function createBattle(playerParty, enemyParty, spec) {
     turn: 1,
     player: { team: player, active: Math.max(0, firstAlive) },
     enemy: { team: enemy, active: 0 },
-    phase: 'choose', // choose | forceSwitch | over
+    phase: 'choose', // choose | forceSwitch | afterKnockout | over
     outcome: null, // win | lose | draw | retreat (현장 작전)
     log: [`${spec.opponent?.name ?? '상대'}의 ${enemy[0].name}이(가) 나왔다!`, `가랏! ${player[Math.max(0, firstAlive)].name}!`],
     lastEvents: [],
@@ -110,6 +110,10 @@ export function validateAction(battle, action) {
   if (battle.phase === 'forceSwitch') {
     if (action.type !== 'switch') return '기절한 포켓몬 대신 다음 포켓몬을 골라야 한다';
   }
+  if (battle.phase === 'afterKnockout') {
+    if (action.type === 'keepPokemon') return null;
+    if (action.type !== 'switch') return '포켓몬을 교체하거나 그대로 싸울지 골라야 한다';
+  }
   const me = activeOf(battle.player);
   if (action.type === 'move') {
     if (me.hp <= 0) return '기절한 포켓몬은 기술을 쓸 수 없다';
@@ -118,7 +122,7 @@ export function validateAction(battle, action) {
   }
   if (action.type === 'switch') {
     const target = battle.player.team[action.index];
-    if (!target) return '없는 포켓몬';
+    if (!Number.isInteger(action.index) || !target) return '없는 포켓몬';
     if (action.index === battle.player.active) return '이미 나와 있는 포켓몬';
     if (target.hp <= 0) return 'HP가 0인 포켓몬은 내보낼 수 없다';
     return null;
@@ -131,6 +135,20 @@ function useMove(battle, attackerSide, defenderSide, slot, rng, sideName) {
   const defender = activeOf(defenderSide);
   const move = getMove(attacker.moves[slot]);
   const who = sideName === 'player' ? '' : '상대 ';
+  if (move.id === TRANSFORM_MOVE_ID) {
+    const success = !attacker.originalForm && !defender.originalForm && defender.moves.some((id) => id !== TRANSFORM_MOVE_ID);
+    if (success) {
+      attacker.originalForm = { type: attacker.type, stats: attacker.stats, moves: attacker.moves };
+      attacker.formSpeciesId = defender.speciesId;
+      attacker.type = defender.type;
+      attacker.stats = { ...defender.stats, maxHp: attacker.stats.maxHp };
+      attacker.moves = [...defender.moves];
+    }
+    const text = success ? `${who}${attacker.name}이(가) ${defender.name}(으)로 변신했다!` : `${who}${attacker.name}의 변신은 실패했다.`;
+    battle.log.push(text);
+    battle.lastEvents.push({ type: 'transform', side: sideName, uid: attacker.uid, speciesId: success ? defender.speciesId : null, text });
+    return;
+  }
   const result = calcDamage(attacker, defender, move, rollRandomPercent(rng));
   defender.hp = Math.max(0, defender.hp - result.damage);
   const ev = {
@@ -191,6 +209,19 @@ function sendNextEnemy(battle) {
   }
 }
 
+function switchPlayer(battle, index) {
+  const current = activeOf(battle.player);
+  if (current.originalForm) {
+    Object.assign(current, current.originalForm);
+    delete current.originalForm;
+    delete current.formSpeciesId;
+  }
+  battle.player.active = index;
+  const next = activeOf(battle.player);
+  battle.log.push(`가랏! ${next.name}!`);
+  battle.lastEvents.push({ type: 'playerSwitch', uid: next.uid });
+}
+
 /**
  * 한 턴 처리. 잘못된 입력이면 { ok:false, error } 를 돌려주고 battle·rng를 건드리지 않는다.
  * enemyChooser(attacker, defender, aiType, rng): 기본값은 알고리즘 B
@@ -200,12 +231,11 @@ export function submitTurn(battle, action, rng, enemyChooser = chooseMove) {
   if (error) return { ok: false, error };
   battle.lastEvents = [];
 
-  // 기절 후 강제 교체: 턴을 소모하지 않는다
-  if (battle.phase === 'forceSwitch') {
-    battle.player.active = action.index;
+  // 기절로 생긴 교체는 턴 사이에 처리한다.
+  if (battle.phase === 'forceSwitch' || battle.phase === 'afterKnockout') {
+    if (action.type === 'switch') switchPlayer(battle, action.index);
+    sendNextEnemy(battle);
     battle.phase = 'choose';
-    battle.log.push(`가랏! ${activeOf(battle.player).name}!`);
-    battle.lastEvents.push({ type: 'playerSwitch', uid: activeOf(battle.player).uid, forced: true });
     return { ok: true };
   }
 
@@ -219,9 +249,7 @@ export function submitTurn(battle, action, rng, enemyChooser = chooseMove) {
   // 2. 교체는 기술보다 먼저 처리 (자발적 교체 = 이번 턴 소모)
   const actions = [];
   if (action.type === 'switch') {
-    battle.player.active = action.index;
-    battle.log.push(`돌아와! 가랏, ${activeOf(battle.player).name}!`);
-    battle.lastEvents.push({ type: 'playerSwitch', uid: activeOf(battle.player).uid, forced: false });
+    switchPlayer(battle, action.index);
     actions.push({ side: 'enemy', slot: enemySlot });
   } else {
     // 3. 기술 우선도 → 4. 스피드 비교 → 5. 동점이면 50% 추첨
@@ -248,29 +276,33 @@ export function submitTurn(battle, action, rng, enemyChooser = chooseMove) {
     if (act.slot == null || act.slot < 0) continue;
     useMove(battle, mySide, battle[otherName], act.slot, rng, act.side);
     if (handleFaints(battle, [otherName, act.side])) return { ok: true };
-    // 적이 쓰러지면 다음 적이 자동 출전(턴 소모 없음). 새로 나온 적은 이번 턴에 행동하지 않는다.
-    sendNextEnemy(battle);
-    if (activeOf(battle.player).hp <= 0) break; // 아군이 쓰러지면 남은 행동 취소
+    if (activeOf(battle.player).hp <= 0 || activeOf(battle.enemy).hp <= 0) break;
   }
 
   // 9. 턴 종료
-  if (activeOf(battle.player).hp <= 0 && battle.phase !== 'over') {
-    battle.phase = 'forceSwitch';
-    battle.log.push('다음 포켓몬을 골라야 한다.');
-  }
-  if (battle.phase !== 'over' && battle.turn >= MAX_TURNS) {
+  if (battle.turn >= MAX_TURNS) {
     battle.outcome = 'draw';
     battle.phase = 'over';
     battle.log.push(`${MAX_TURNS}턴이 지나 무승부가 되었다.`);
     return { ok: true };
   }
   battle.turn += 1;
+  if (activeOf(battle.player).hp <= 0) {
+    sendNextEnemy(battle);
+    battle.phase = 'forceSwitch';
+    battle.log.push('다음 포켓몬을 골라야 한다.');
+  } else if (activeOf(battle.enemy).hp <= 0 && aliveCount(battle.player) > 1) {
+    battle.phase = 'afterKnockout';
+  } else {
+    sendNextEnemy(battle);
+  }
   if (battle.log.length > 80) battle.log.splice(0, battle.log.length - 80);
   return { ok: true };
 }
 
 /** 빠른 진행용: 플레이어 쪽 행동을 자동으로 고른다 (B의 최선 기술 / 살아 있는 첫 포켓몬) */
 export function autoPlayerAction(battle) {
+  if (battle.phase === 'afterKnockout') return { type: 'keepPokemon' };
   if (battle.phase === 'forceSwitch') {
     return { type: 'switch', index: battle.player.team.findIndex((c, i) => c.hp > 0 && i !== battle.player.active) };
   }

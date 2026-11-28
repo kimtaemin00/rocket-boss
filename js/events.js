@@ -92,6 +92,19 @@ export function scheduleLegendRematch(draft) {
 
 /** 모든 사건. weight/condition이 있는 것만 룰렛 후보가 되고, 나머지는 예약으로만 등장한다. */
 export const EVENTS = {
+  mewEncounter: {
+    title: '달빛 아래 나타난 뮤', place: '숲 가장자리', pokemonId: 151,
+    text: () => '분홍빛 포켓몬이 나뭇가지 사이로 떠올랐다. 뮤를 본 건가? 풀숲에 내려앉은 순간 꼬리가 사라졌다.',
+    choices: () => [
+      { id: 'follow', label: '조용히 따라가 본다' },
+      { id: 'leave', label: '놀라지 않게 자리를 비켜 준다' },
+    ],
+    choose(d, ev, choice) {
+      if (choice === 'follow') return { recruit: { speciesId: 132, level: 8 } };
+      return { lines: ['풀숲이 한 번 흔들리더니 분홍빛 포켓몬이 모습을 감췄다.'] };
+    },
+  },
+
   ordinary: {
     title: '뒷골목의 제보', place: '폐쇄된 물류 창고', weight: () => 40, condition: () => true,
     text: (s) => s.raidIntel

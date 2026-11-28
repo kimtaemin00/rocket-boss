@@ -56,6 +56,7 @@ export function monRow(mon) {
 export function moveLine(moveId) {
   const m = getMove(moveId);
   if (!m) return '';
+  if (m.power == null) return `<li><b>${esc(m.name)}</b> <span class="muted small">상대의 모습과 기술을 복사</span></li>`;
   const drain = m.drain > 0 ? ' · 흡수' : m.drain < 0 ? ' · 반동' : '';
   const pri = m.priority > 0 ? ' · 선제' : '';
   return `<li>${typeBadge(m.type)} <b>${esc(m.name)}</b> <span class="muted small">위력 ${m.power}${drain}${pri}</span></li>`;

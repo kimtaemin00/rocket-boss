@@ -92,7 +92,7 @@ async function act(action) {
   if (!state.loot) ui.lootSel = 0;
   if (['move', 'switch', 'retreat'].includes(action.type)) ui.switchOpen = false;
   const b = state.battle;
-  if (b && prevBattle && b.lastEvents?.length && ['move', 'switch', 'forceSwitch'].includes(action.type)) {
+  if (b && prevBattle && b.lastEvents?.length && ['move', 'switch', 'forceSwitch', 'keepPokemon'].includes(action.type)) {
     setBusy(true);
     const display = displayOf(prevBattle);
     render(display);
@@ -104,7 +104,7 @@ async function act(action) {
       return act({ type: 'retreat' });
     }
   }
-  if (b?.phase === 'over' || !b) ui.auto = false;
+  if (!b || b.phase === 'over' || b.phase === 'afterKnockout') ui.auto = false;
   render();
   if (action.type !== 'preparePromotionMove') window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
   if (ui.auto) autoTimer = setTimeout(autoStep, 120);
