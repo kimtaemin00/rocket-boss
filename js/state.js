@@ -32,8 +32,8 @@ export const FIELD_WIN_WANTED = 8;
 export const ALLOWED_ACTIONS = {
   start: ['chooseStarter'],
   base: ['field', 'train'],
-  battle: ['move', 'switch', 'battleContinue'],
-  switch: ['forceSwitch'],
+  battle: ['move', 'switch', 'retreat', 'battleContinue'],
+  switch: ['forceSwitch', 'retreat'],
   loot: ['lootDecide', 'lootReplace', 'legendRelease'],
   event: ['eventChoice', 'eventContinue'],
   review: ['promotionBattle', 'nextYear'],
@@ -143,6 +143,16 @@ const HANDLERS = {
   forceSwitch(d, { index }) {
     if (d.battle.phase !== 'forceSwitch') fail('강제 교체 상황이 아니다');
     runTurn(d, { type: 'switch', index });
+  },
+
+  retreat(d) {
+    const b = d.battle;
+    if (b?.kind !== 'field' || b.phase === 'over') fail('지금은 작전에서 철수할 수 없다');
+    b.phase = 'over';
+    b.outcome = 'retreat';
+    b.lastEvents = [];
+    onBattleOver(d);
+    d.screen = 'battle';
   },
 
   battleContinue(d) {
@@ -313,7 +323,7 @@ function onBattleOver(d) {
         lines.push(`${name} Lv.${mon.level}`);
         lines.push(...growthLines(grown));
       }
-      lines.push(`아군 잔여 HP ${(steal.x * 100).toFixed(1)}% · 강탈 확률 ${(steal.p * 100).toFixed(2)}% · 난수 ${steal.r.toFixed(3)} → ${steal.success ? '강탈 성공!' : '강탈 실패'}`);
+      lines.push(steal.success ? '강탈 성공!' : '강탈 실패');
       b.result.lines = lines;
       d.lastActivity.lines.push(...lines);
       d.loot = steal.success
@@ -321,7 +331,7 @@ function onBattleOver(d) {
         : null;
     } else {
       d.stats.fieldLosses += 1;
-      b.result.lines = [outcome === 'lose' ? '현장 작전 실패. 보상이 없다.' : '무승부. 보상이 없다.'];
+      b.result.lines = ['작전 보상을 받지 못했다.'];
       d.lastActivity.lines.push(...b.result.lines);
       d.loot = null;
     }
@@ -338,7 +348,7 @@ function onBattleOver(d) {
     const r = applyPromotionResult(d, outcome);
     if (r.isFinal) {
       d.endingRecord = buildRecord(d); // H 랭킹 등록용 기록
-      b.result.lines = ['비주기를 쓰러뜨렸다! 로켓단 총수에 취임했다!'];
+      b.result.lines = ['비주기를 쓰러뜨렸다! 로켓단 보스에 취임했다!'];
     } else if (r.promoted) {
       b.result.lines = [`승진전 승리! ${RANKS[r.from].name} → ${RANKS[r.to].name}`, `파티 정원 ${capacityFor(r.to)}마리`];
     } else {

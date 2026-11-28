@@ -48,7 +48,7 @@ export const RANKS = [
   { key: 'B', name: 'B급 현장 조장', short: 'B급', required: 400, trainer: 'petrel' },
   { key: 'A', name: 'A급 지부 간부', short: 'A급', required: 750, trainer: 'archer' },
   { key: 'S', name: 'S급 최고 간부', short: 'S급', required: 1200, trainer: 'giovanni' },
-  { key: 'BOSS', name: '로켓단 총수', short: '총수', required: null, trainer: null },
+  { key: 'BOSS', name: '로켓단 보스', short: '보스', required: null, trainer: null },
 ];
 export const FINAL_RANK = RANKS.length - 1;
 

@@ -25,4 +25,4 @@ http.createServer((req, res) => {
     res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
     res.end(data);
   });
-}).listen(PORT, () => console.log(`로켓단 미니판: http://localhost:${PORT}`));
+}).listen(PORT, () => console.log(`로켓단: 말단에서 보스까지 — http://localhost:${PORT}`));

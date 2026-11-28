@@ -8,7 +8,6 @@ import { addRecord } from './ranking.js';
 import { saveGame, loadGame, clearGame, loadRanking, saveRanking } from './storage.js';
 import { chrome, nav, renderTitle, renderStart, renderBase, renderLoot, renderEvent, renderReview, renderEnding, renderParty, renderRanking } from './ui/screens.js';
 import { renderBattle, animateEvents, displayOf } from './ui/battleView.js';
-import { renderDev, bindDev } from './ui/devView.js';
 import { toast } from './ui/components.js';
 
 const root = document.getElementById('app');
@@ -18,11 +17,13 @@ let state = null; // 현재 판 (없으면 타이틀)
 let ranking = loadRanking();
 let saveStatus = null; // 'ok' | 'fail'
 let busy = false;
+let retreatQueued = false;
+let autoTimer;
 const ui = { view: 'title', starterSel: 19, nameInput: '로켓단원', lootSel: 0, switchOpen: false, auto: false, fast: false };
 
 const titleCtx = () => {
   const l = loadGame();
-  return { saveStatus: l.status, saved: l.state, problems: l.problems || [] };
+  return { saveStatus: l.status, saved: l.state };
 };
 
 function persist() {
@@ -53,14 +54,12 @@ function render(display) {
   let view;
   if (ui.view === 'party' && state?.party.length) view = renderParty(state);
   else if (ui.view === 'ranking') view = renderRanking(ranking, state);
-  else if (ui.view === 'dev') view = renderDev(state);
   else if (display && state?.battle) view = renderBattle(state, ui, display);
   else view = screenView();
   const inBattle = state && ['battle', 'switch'].includes(state.screen) && state.battle?.phase !== 'over';
   root.innerHTML = chrome(state && ui.view !== 'title' ? state : null, state ? saveStatus : null) + view.html;
   const showDock = ui.view === 'game' || ui.view === 'title';
   dockEl.innerHTML = `<div class="dock-inner">${showDock ? view.dock : ''}${ui.view === 'title' ? '' : nav(ui.view, state, inBattle)}</div>`;
-  if (ui.view === 'dev') bindDev(root, state);
   document.body.classList.toggle('busy', busy);
   root.querySelectorAll('.log').forEach((l) => { l.scrollTop = l.scrollHeight; });
 }
@@ -68,7 +67,9 @@ function render(display) {
 function setBusy(v) {
   busy = v;
   document.body.classList.toggle('busy', v);
-  document.querySelectorAll('[data-act], .lockable').forEach((b) => { if (v) b.setAttribute('disabled', ''); });
+  if (v) document.querySelectorAll('[data-act], [data-ui]').forEach((b) => {
+    if (b.dataset.act !== 'retreat' && !(ui.auto && b.dataset.ui === 'auto')) b.disabled = true;
+  });
 }
 
 /** 게임 행동 하나 처리 */
@@ -76,11 +77,12 @@ async function act(action) {
   if (busy || !state) return;
   const prevBattle = state.battle;
   const res = dispatch(state, action);
-  if (!res.ok) { toast(res.error); return; }
+  if (!res.ok) { render(); toast(res.error); return; }
+  clearTimeout(autoTimer);
   state = res.state;
   persist();
-  if (action.type === 'lootDecide' || action.type === 'lootReplace') ui.lootSel = 0;
-  if (['move', 'switch'].includes(action.type)) ui.switchOpen = false;
+  if (!state.loot) ui.lootSel = 0;
+  if (['move', 'switch', 'retreat'].includes(action.type)) ui.switchOpen = false;
   const b = state.battle;
   if (b && prevBattle && b.lastEvents?.length && ['move', 'switch', 'forceSwitch'].includes(action.type)) {
     setBusy(true);
@@ -89,15 +91,19 @@ async function act(action) {
     setBusy(true);
     await animateEvents(root, b, display, ui.fast || ui.auto ? 260 : 700);
     setBusy(false);
+    if (retreatQueued) {
+      retreatQueued = false;
+      return act({ type: 'retreat' });
+    }
   }
   if (b?.phase === 'over' || !b) ui.auto = false;
   render();
   window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
-  if (ui.auto) setTimeout(autoStep, 120);
+  if (ui.auto) autoTimer = setTimeout(autoStep, 120);
 }
 
 async function autoStep() {
-  if (!ui.auto || !state?.battle || state.battle.phase === 'over' || busy) { ui.auto = false; render(); return; }
+  if (!ui.auto || !state?.battle || state.battle.phase === 'over' || busy) return;
   const a = autoPlayerAction(state.battle);
   await act(state.battle.phase === 'forceSwitch' ? { type: 'forceSwitch', index: a.index } : a);
 }
@@ -127,20 +133,40 @@ function onUi(cmd) {
     state = l.state;
     saveStatus = 'ok';
     ui.view = 'game';
+    ui.lootSel = state.loot?.pendingReplace?.index ?? 0;
   } else if (k === 'starter') ui.starterSel = Number(v);
   else if (k === 'loot') ui.lootSel = Number(v);
   else if (k === 'switch') ui.switchOpen = v === 'open';
-  else if (k === 'auto') { ui.auto = !ui.auto; if (ui.auto) { render(); return autoStep(); } }
+  else if (k === 'auto') {
+    ui.auto = !ui.auto;
+    if (ui.auto) { render(); return autoStep(); }
+    clearTimeout(autoTimer);
+  }
   else if (k === 'speed') ui.fast = !ui.fast;
   render();
 }
 
 document.addEventListener('click', (e) => {
   const uiBtn = e.target.closest('[data-ui]');
-  if (uiBtn && !uiBtn.disabled) { onUi(uiBtn.dataset.ui); return; }
+  if (uiBtn && !uiBtn.disabled) {
+    if (!busy) onUi(uiBtn.dataset.ui);
+    else if (uiBtn.dataset.ui === 'auto') {
+      ui.auto = false;
+      uiBtn.disabled = true;
+    }
+    return;
+  }
   const btn = e.target.closest('[data-act]');
-  if (!btn || btn.disabled || busy) return;
+  if (!btn || btn.disabled) return;
   const d = btn.dataset;
+  if (busy) {
+    if (d.act === 'retreat') {
+      ui.auto = false;
+      retreatQueued = true;
+      btn.disabled = true;
+    }
+    return;
+  }
   const action = { type: d.act };
   if (d.slot != null) action.slot = Number(d.slot);
   if (d.index != null) action.index = Number(d.index);
@@ -158,5 +184,3 @@ document.addEventListener('input', (e) => {
 
 // 시작은 항상 타이틀 화면: 저장이 있으면 '이어하기', 손상됐으면 안내를 보여 준다.
 render();
-// 브라우저 테스트용 읽기 전용 창구 (상태를 바꾸는 기능 없음)
-window.__rocket = { get state() { return state; }, get ranking() { return ranking; } };

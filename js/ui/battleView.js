@@ -2,10 +2,11 @@
 // 계산은 이미 state.js → battle.js(A)/battleAI.js(B)에서 끝났다. 여기서는 lastEvents를 순서대로 보여줄 뿐이다.
 import { getMove, getSpecies, typeMultiplier, typeName } from '../data.js';
 import { expectedDamage } from '../battleAI.js';
-import { activeOf } from '../battle.js';
+import { activeOf, MAX_TURNS } from '../battle.js';
 import { esc, typeBadge, monImg, hpClass, lines, TYPE_COLORS } from './components.js';
 
 const KIND_LABEL = { field: '현장 작전', event: '사건 배틀', promotion: '승진전' };
+const OUTCOME_LABEL = { win: '승리!', lose: '패배…', draw: '무승부', retreat: '작전에서 철수했어요' };
 
 /** 표시용 스냅샷: 각 개체의 HP와 출전 중인 개체 */
 export function displayOf(battle) {
@@ -33,13 +34,16 @@ export function renderBattle(state, ui, display) {
   const foe = find(b, d.enemy);
   const over = b.phase === 'over';
   const forced = b.phase === 'forceSwitch';
-  const canAuto = b.kind !== 'promotion' && !['red'].includes(b.eventId);
+  const canAuto = b.kind !== 'promotion' && b.eventId !== 'red';
+  const canSwitch = b.player.team.some((c, i) => i !== b.player.active && c.hp > 0);
+  const retreat = b.kind === 'field'
+    ? `<button class="btn ghost${forced || ui.switchOpen ? ' block' : ''}" data-act="retreat">작전 철수</button>` : '';
   const logLines = (display ? d.log : b.log.slice(-6)).map((l) => `<p class="${l.startsWith('──') ? 'turn' : ''}">${esc(l)}</p>`).join('');
 
   let controls = '';
   if (over) {
     const cls = b.outcome === 'win' ? 'win' : b.outcome === 'lose' ? 'lose' : '';
-    controls = `<div class="result ${cls}" role="status"><h3>${b.outcome === 'win' ? '승리!' : b.outcome === 'lose' ? '패배…' : '무승부'}</h3>${lines(b.result?.lines)}</div>`;
+    controls = `<div class="result ${cls}" role="status"><h3>${OUTCOME_LABEL[b.outcome]}</h3>${lines(b.result?.lines)}</div>`;
   } else if (forced || ui.switchOpen) {
     controls = `<div class="switch-list" role="group" aria-label="교체할 포켓몬">
       <p class="small" style="margin:0"><b>${forced ? '다음 포켓몬을 고르세요' : '누구로 교체할까요?'}</b> <span class="muted">${forced ? '기절 후 교체는 턴을 소모하지 않아요.' : '자발적 교체는 이번 턴을 소모하고, 새 포켓몬이 상대의 공격을 받아요.'}</span></p>
@@ -55,15 +59,14 @@ export function renderBattle(state, ui, display) {
       const m = getMove(id);
       const eff = typeMultiplier(m.type, foeMon.type);
       const effTxt = eff === 0 ? '효과 없음' : eff >= 2 ? '효과 굉장 ×2' : eff <= 0.5 ? '효과 별로 ×0.5' : '';
-      const exp = expectedDamage(myMon, foeMon, m);
-      const tip = m.ignoredEffects?.length ? ` title="원작 부가효과 미적용: ${esc(m.ignoredEffects.join(', '))}"` : '';
-      return `<button class="move lockable" style="--c:${TYPE_COLORS[m.type]}" data-act="move" data-slot="${slot}"${tip}><b>${esc(m.name)}</b><small>${esc(typeName(m.type))} · 위력 ${m.power}${m.priority > 0 ? ' · 선제' : ''}${m.drain > 0 ? ' · 흡수' : m.drain < 0 ? ' · 반동' : ''}${effTxt ? ` · <b>${effTxt}</b>` : ''} · 예상 ${exp.toFixed(1)}</small></button>`;
+      const damage = eff === 0 ? '' : ` · 예상 피해 ${expectedDamage(myMon, foeMon, m).toFixed(1)}`;
+      return `<button class="move lockable" style="--c:${TYPE_COLORS[m.type]}" data-act="move" data-slot="${slot}"><b>${esc(m.name)}</b><small>${esc(typeName(m.type))} · 위력 ${m.power}${m.priority > 0 ? ' · 선제' : ''}${m.drain > 0 ? ' · 흡수' : m.drain < 0 ? ' · 반동' : ''}${effTxt ? ` · <b>${effTxt}</b>` : ''}${damage}</small></button>`;
     }).join('')}</div>`;
   }
 
   const html = `<section class="card">
-    <div class="battle-head"><div><p class="eyebrow">${esc(KIND_LABEL[b.kind] ?? '배틀')} · ${esc(b.title)}${b.aiType === 'boss' ? ' · 보스형 AI' : ''}</p>
-      <h2>vs ${esc(b.opponent.name)}${b.opponent.rare ? ' <span class="chip warn">희귀</span>' : ''}</h2></div><span class="chip" data-turn>턴 ${Math.min(d.turn, 300)}</span></div>
+    <div class="battle-head"><div><p class="eyebrow">${esc(b.title || KIND_LABEL[b.kind] || '배틀')}</p>
+      <h2>vs ${esc(b.opponent.name)}${b.opponent.rare ? ' <span class="chip warn">희귀</span>' : ''}</h2></div><span class="chip" data-turn>턴 ${Math.min(d.turn, MAX_TURNS)}</span></div>
     <div class="arena" id="arena" aria-label="배틀 화면">
       <div class="hpbox enemy" data-box="enemy">${hpBox(b, 'enemy', foe, d.hp[foe.uid])}</div>
       <img class="spr enemy pixel ${d.hp[foe.uid] <= 0 ? 'faint' : ''}" data-spr="enemy" src="${spriteSrc(foe.speciesId, 'front')}" alt="상대 ${esc(foe.name)}" onerror="this.onerror=null;this.src='assets/ui/placeholder.svg'">
@@ -76,11 +79,12 @@ export function renderBattle(state, ui, display) {
 
   let dock = '';
   if (over) dock = `<button class="btn primary block" data-act="battleContinue">계속</button>`;
-  else if (!forced && !ui.switchOpen) {
-    dock = `<div class="btn-row ${canAuto ? 'three' : ''}">
-      <button class="btn white lockable" data-ui="switch:open">교체<span class="sub muted">&nbsp;· 턴 소모</span></button>
-      ${canAuto ? `<button class="btn ${ui.auto ? 'primary' : 'ghost'}" data-ui="auto">${ui.auto ? '자동 전투 중지' : '자동 전투'}</button>` : ''}
-      <button class="btn ghost" data-ui="speed">${ui.fast ? '연출: 빠르게' : '연출: 보통'}</button></div>`;
+  else if (forced || ui.switchOpen) dock = retreat;
+  else {
+    dock = `<div class="btn-row ${retreat ? 'field-controls' : canAuto ? 'three' : ''}">
+      <button class="btn white lockable" data-ui="switch:open" ${canSwitch ? '' : 'disabled'}>교체</button>
+      ${canAuto ? `<button class="btn ${ui.auto ? 'primary' : 'ghost'}" data-ui="auto">${ui.auto ? '자동 중지' : '자동 전투'}</button>` : ''}
+      <button class="btn ghost" data-ui="speed">${ui.fast ? '빠른 연출' : '보통 연출'}</button>${retreat}</div>`;
   }
   return { html, dock };
 }

@@ -88,7 +88,7 @@ export function createBattle(playerParty, enemyParty, spec) {
     player: { team: player, active: Math.max(0, firstAlive) },
     enemy: { team: enemy, active: 0 },
     phase: 'choose', // choose | forceSwitch | over
-    outcome: null, // win | lose | draw
+    outcome: null, // win | lose | draw | retreat (현장 작전)
     log: [`${spec.opponent?.name ?? '상대'}의 ${enemy[0].name}이(가) 나왔다!`, `가랏! ${player[Math.max(0, firstAlive)].name}!`],
     lastEvents: [],
   };
