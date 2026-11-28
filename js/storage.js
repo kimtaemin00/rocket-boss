@@ -1,9 +1,8 @@
 // 저장 (알고리즘 I의 일부 · H 기록 보관)
 // 원본 게임(rocket-career-v2)과 섞이지 않도록 미니판 전용 키를 쓴다.
-import { validateSave } from './state.js';
+import { repairSavedBattle, validateSave } from './state.js';
 import { emptyRanking } from './ranking.js';
-import { initializeMoveSet } from './party.js';
-import { MOVE_SLOTS } from './data.js';
+import { repairSavedMoveSet } from './party.js';
 
 export const SAVE_KEY = 'rocket-mini:save:v1';
 export const RANKING_KEY = 'rocket-mini:ranking:v1';
@@ -32,15 +31,14 @@ export function saveGame(state, custom) {
 export function loadGame(custom) {
   const s = store(custom);
   if (!s) return { status: 'none' };
-  const raw = s.getItem(SAVE_KEY);
-  if (!raw) return { status: 'none' };
   try {
+    const raw = s.getItem(SAVE_KEY);
+    if (!raw) return { status: 'none' };
     const obj = JSON.parse(raw);
     const problems = validateSave(obj);
     if (problems.length) return { status: 'corrupt', problems };
-    for (const mon of obj.party) {
-      if (!mon.learnedMoves || mon.moves.length < MOVE_SLOTS) initializeMoveSet(mon);
-    }
+    for (const mon of obj.party) repairSavedMoveSet(mon);
+    repairSavedBattle(obj);
     return { status: 'ok', state: obj };
   } catch (e) {
     return { status: 'corrupt', problems: [e.message] };

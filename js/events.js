@@ -91,6 +91,11 @@ export function scheduleLegendRematch(draft) {
 }
 
 /** 모든 사건. weight/condition이 있는 것만 룰렛 후보가 되고, 나머지는 예약으로만 등장한다. */
+function abandonSilph(draft) {
+  draft.flags.silph = { status: 'wait', retryYear: draft.year + 1 };
+  return { lines: ['1층 경비원과 동시에 쓰러져 작전을 중단했다.', '내년에 다시 도전할 수 있다.'] };
+}
+
 export const EVENTS = {
   mewEncounter: {
     title: '달빛 아래 나타난 뮤', place: '숲 가장자리', pokemonId: 151,
@@ -298,6 +303,9 @@ export const EVENTS = {
       : '간부의 지시가 내려왔다. 실프 본사에 잠입해 경비원 두 명을 연달아 쓰러뜨려라. (두 전투 사이 HP 유지)',
     choices(s, ev) {
       if (ev.stage === 'break') {
+        if (!s.party.some((m) => ev.data.hp[m.uid] > 0)) {
+          return [{ id: 'go', label: '작전을 중단한다' }];
+        }
         const list = [];
         if (s.items.potion > 0) {
           for (const m of s.party) {
@@ -316,6 +324,7 @@ export const EVENTS = {
     },
     choose(d, ev, c) {
       if (ev.stage === 'break') {
+        if (!d.party.some((m) => ev.data.hp[m.uid] > 0)) return abandonSilph(d);
         if (c.startsWith('potion:')) {
           const uid = c.slice(7);
           if (d.items.potion <= 0) throw new Error('회복약이 없다');
@@ -335,6 +344,7 @@ export const EVENTS = {
     },
     afterBattle(d, ev, outcome, battle) {
       if (outcome === 'win' && ev.stage !== 'break') {
+        if (!battle.player.team.some((c) => c.hp > 0)) return abandonSilph(d);
         ev.stage = 'break';
         ev.data.hp = Object.fromEntries(battle.player.team.map((c) => [c.uid, c.hp]));
         ev.data.maxHp = Object.fromEntries(battle.player.team.map((c) => [c.uid, c.stats.maxHp]));

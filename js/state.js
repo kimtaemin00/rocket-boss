@@ -8,7 +8,7 @@
 // 원본 state는 절대 고치지 않는다. 검증에 실패하면 원본(난수 상태 포함)이 그대로 남는다.
 // 그래서 같은 버튼을 여러 번 누르거나 새로고침해도 보상이 두 번 지급되지 않는다.
 // ============================================================
-import { STARTER_IDS, SPECIES, MOVES, MOVE_SLOTS, getSpecies, getMove } from './data.js';
+import { STARTER_IDS, SPECIES, MOVES, MOVE_SLOTS, getSpecies, isBattleMove } from './data.js';
 import { createRng } from './rng.js';
 import { createMon, levelUp, growthLines, knownMoveIds, MAX_LEVEL, promotionMoveOptions, PROMOTION_LESSON_LIMIT } from './party.js';
 import { createBattle, submitTurn, playerHpList } from './battle.js';
@@ -537,12 +537,35 @@ export function validateSave(obj) {
     for (const m of obj.party) {
       if (!SPECIES.has(m.speciesId)) problems.push(`없는 종 ${m.speciesId}`);
       if (!Array.isArray(m.moves)) problems.push('장착 기술 목록이 잘못되었다');
-      else for (const mv of m.moves) if (!getMove(mv)) problems.push(`없는 기술 ${mv}`);
-      if (m.learnedMoves != null && (!Array.isArray(m.learnedMoves) || m.learnedMoves.some((id) => !getMove(id)))) {
+      if (m.learnedMoves != null && !Array.isArray(m.learnedMoves)) {
         problems.push('배운 기술 목록이 잘못되었다');
       }
     }
   }
   if (typeof obj.money !== 'number' || !obj.rng) problems.push('필수 값 누락');
   return problems;
+}
+
+/** 전투 중 저장한 구버전의 기술과 진행 불가 상태를 복구한다. */
+export function repairSavedBattle(state) {
+  const b = state.battle;
+  if (!b) return;
+  for (const member of [...b.player.team, ...b.enemy.team]) {
+    member.moves = member.moves.filter(isBattleMove);
+  }
+  if (b.phase === 'over') return;
+  for (const member of b.player.team) {
+    const mon = state.party.find((p) => p.uid === member.uid);
+    if (!mon) continue;
+    // 변신으로 복사한 기술은 그대로 쓰고 교체 시 돌아올 원래 기술만 정리한다.
+    const original = member.originalForm ?? member;
+    original.moves = mon.moves.slice();
+  }
+  if (b.eventId === 'silph' && b.player.team.every((member) => member.hp <= 0)) {
+    b.phase = 'over';
+    b.outcome = 'lose';
+    b.lastEvents = [];
+    onBattleOver(state);
+    state.screen = 'battle';
+  }
 }

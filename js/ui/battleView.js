@@ -1,8 +1,8 @@
 // 배틀 화면 그리기와 턴 연출
 // 계산은 이미 state.js → battle.js(A)/battleAI.js(B)에서 끝났다. 여기서는 lastEvents를 순서대로 보여줄 뿐이다.
-import { getMove, getSpecies, typeMultiplier, typeName } from '../data.js';
+import { getMove, getSpecies, typeMultiplier, typeName, STRUGGLE_MOVE_ID } from '../data.js';
 import { expectedDamage } from '../battleAI.js';
-import { activeOf, MAX_TURNS } from '../battle.js';
+import { activeOf, battleMoveIds, MAX_TURNS } from '../battle.js';
 import { esc, typeBadge, monImg, hpClass, lines, TYPE_COLORS } from './components.js';
 
 const KIND_LABEL = { field: '현장 작전', event: '사건 배틀', promotion: '승진전' };
@@ -68,8 +68,9 @@ export function renderBattle(state, ui, display) {
   } else {
     const myMon = activeOf(b.player);
     const foeMon = activeOf(b.enemy);
-    controls = `<div class="moves" role="group" aria-label="기술">${myMon.moves.map((id, slot) => {
+    controls = `<div class="moves" role="group" aria-label="기술">${battleMoveIds(myMon).map((id, slot) => {
       const m = getMove(id);
+      if (id === STRUGGLE_MOVE_ID) return `<button class="move lockable" data-act="move" data-slot="${slot}"><b>${esc(m.name)}</b><small>사용할 기술 없음 · 반동 피해</small></button>`;
       if (m.power == null) return `<button class="move lockable" data-act="move" data-slot="${slot}"><b>${esc(m.name)}</b><small>상대의 모습·타입·기술 복사</small></button>`;
       const eff = typeMultiplier(m.type, foeMon.type);
       const effTxt = eff === 0 ? '효과 없음' : eff >= 2 ? '효과 굉장 ×2' : eff <= 0.5 ? '효과 별로 ×0.5' : '';

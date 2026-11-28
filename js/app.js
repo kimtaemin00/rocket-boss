@@ -78,6 +78,20 @@ function setBusy(v) {
 /** 게임 행동 하나 처리 */
 async function act(action) {
   if (busy || !state) return;
+  try {
+    await applyAction(action);
+  } catch (err) {
+    console.error('게임 행동 처리 오류', action.type, err);
+    clearTimeout(autoTimer);
+    ui.auto = false;
+    retreatQueued = false;
+    setBusy(false);
+    render();
+    toast('진행 중 오류가 발생했어요. 다시 시도해 주세요.');
+  }
+}
+
+async function applyAction(action) {
   const prevBattle = state.battle;
   const res = dispatch(state, action);
   if (!res.ok) { render(); toast(res.error); return; }

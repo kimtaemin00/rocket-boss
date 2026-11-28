@@ -6,7 +6,7 @@
 // 출력: 승리/패배/무승부, 개체별 남은 HP, 전투 기록
 // 일반전·사건전·승진전·비주기전이 모두 이 엔진 하나를 사용한다.
 // ============================================================
-import { getSpecies, getMove, typeMultiplier, typeName, MOVE_SLOTS, TRANSFORM_MOVE_ID } from './data.js';
+import { getSpecies, getMove, typeMultiplier, typeName, MOVE_SLOTS, STRUGGLE_MOVE_ID, TRANSFORM_MOVE_ID } from './data.js';
 import { nextRandom, randInt } from './rng.js';
 import { chooseMove } from './battleAI.js';
 
@@ -42,8 +42,9 @@ export function stabOf(attackerType, moveType) {
  */
 export function calcDamage(attacker, defender, move, randomPercent) {
   const base = baseDamage(attacker.level, move.power, attacker.stats.atk, defender.stats.def);
-  const stab = stabOf(attacker.type, move.type);
-  const effectiveness = typeMultiplier(move.type, defender.type);
+  const struggle = move.id === STRUGGLE_MOVE_ID;
+  const stab = struggle ? 1 : stabOf(attacker.type, move.type);
+  const effectiveness = struggle ? 1 : typeMultiplier(move.type, defender.type);
   if (effectiveness === 0) return { damage: 0, base, stab, effectiveness, randomPercent };
   const damage = Math.max(1, Math.floor((base * stab * effectiveness * randomPercent) / 100));
   return { damage, base, stab, effectiveness, randomPercent };
@@ -97,6 +98,11 @@ export function createBattle(playerParty, enemyParty, spec) {
 export const activeOf = (side) => side.team[side.active];
 const aliveCount = (side) => side.team.filter((c) => c.hp > 0).length;
 
+/** 장착한 기술이 없는 동안 전투에서만 발버둥을 쓸 수 있다. */
+export function battleMoveIds(combatant) {
+  return combatant.moves.length ? combatant.moves : [STRUGGLE_MOVE_ID];
+}
+
 function effectText(eff) {
   if (eff === 0) return '효과가 없는 것 같다…';
   if (eff >= 2) return '효과가 굉장했다!';
@@ -117,7 +123,7 @@ export function validateAction(battle, action) {
   const me = activeOf(battle.player);
   if (action.type === 'move') {
     if (me.hp <= 0) return '기절한 포켓몬은 기술을 쓸 수 없다';
-    if (!Number.isInteger(action.slot) || action.slot < 0 || action.slot >= me.moves.length) return '없는 기술 슬롯';
+    if (!Number.isInteger(action.slot) || !getMove(battleMoveIds(me)[action.slot])) return '없는 기술 슬롯';
     return null;
   }
   if (action.type === 'switch') {
@@ -133,10 +139,10 @@ export function validateAction(battle, action) {
 function useMove(battle, attackerSide, defenderSide, slot, rng, sideName) {
   const attacker = activeOf(attackerSide);
   const defender = activeOf(defenderSide);
-  const move = getMove(attacker.moves[slot]);
+  const move = getMove(battleMoveIds(attacker)[slot]);
   const who = sideName === 'player' ? '' : '상대 ';
   if (move.id === TRANSFORM_MOVE_ID) {
-    const success = !attacker.originalForm && !defender.originalForm && defender.moves.some((id) => id !== TRANSFORM_MOVE_ID);
+    const success = !attacker.originalForm && !defender.originalForm && battleMoveIds(defender).some((id) => id !== TRANSFORM_MOVE_ID);
     if (success) {
       attacker.originalForm = { type: attacker.type, stats: attacker.stats, moves: attacker.moves };
       attacker.formSpeciesId = defender.speciesId;
@@ -162,7 +168,12 @@ function useMove(battle, attackerSide, defenderSide, slot, rng, sideName) {
   if (eff) battle.log.push(eff);
   battle.log.push(`${result.damage} 피해 · ${defender.name} HP ${defender.hp}/${defender.stats.maxHp}`);
   // 흡수(+)·반동(-) : 기술 데이터의 drain 비율만큼 공격자 HP 변화
-  if (move.drain && result.damage > 0) {
+  if (move.id === STRUGGLE_MOVE_ID) {
+    const amount = Math.max(1, Math.floor(attacker.stats.maxHp / 4));
+    attacker.hp = Math.max(0, attacker.hp - amount);
+    battle.log.push(`${attacker.name}은(는) 반동 피해를 입었다 (-${amount})`);
+    ev.attackerHp = attacker.hp;
+  } else if (move.drain && result.damage > 0) {
     const amount = Math.max(1, Math.floor((result.damage * Math.abs(move.drain)) / 100));
     if (move.drain > 0) {
       attacker.hp = Math.min(attacker.stats.maxHp, attacker.hp + amount);
@@ -255,8 +266,8 @@ export function submitTurn(battle, action, rng, enemyChooser = chooseMove) {
     // 3. 기술 우선도 → 4. 스피드 비교 → 5. 동점이면 50% 추첨
     const pMon = activeOf(battle.player);
     const eMon = activeOf(battle.enemy);
-    const pPri = getMove(pMon.moves[action.slot]).priority || 0;
-    const ePri = getMove(eMon.moves[enemySlot])?.priority || 0;
+    const pPri = getMove(battleMoveIds(pMon)[action.slot]).priority || 0;
+    const ePri = getMove(battleMoveIds(eMon)[enemySlot])?.priority || 0;
     let playerFirst;
     if (pPri !== ePri) playerFirst = pPri > ePri;
     else if (pMon.stats.spe !== eMon.stats.spe) playerFirst = pMon.stats.spe > eMon.stats.spe;

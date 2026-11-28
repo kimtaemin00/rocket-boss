@@ -7,8 +7,8 @@
 //       normal: 80% 1위 기술, 20%는 나머지 기술 중 균등 선택 / boss: 항상 1위
 // 출력: 기술 슬롯 번호 하나
 // ============================================================
-import { getMove, typeMultiplier } from './data.js';
-import { baseDamage, stabOf } from './battle.js';
+import { getMove, typeMultiplier, STRUGGLE_MOVE_ID } from './data.js';
+import { baseDamage, battleMoveIds, stabOf } from './battle.js';
 import { nextRandom, randInt } from './rng.js';
 
 export const AVERAGE_RANDOM = 0.925;
@@ -17,18 +17,18 @@ export const BEST_MOVE_RATE = 0.8;
 /** 예상 피해 (소수점 유지) */
 export function expectedDamage(attacker, defender, move) {
   if (move.power == null) return 0;
-  const eff = typeMultiplier(move.type, defender.type);
-  if (eff === 0) return 0;
   const base = baseDamage(attacker.level, move.power, attacker.stats.atk, defender.stats.def);
+  if (move.id === STRUGGLE_MOVE_ID) return base * AVERAGE_RANDOM;
+  const eff = typeMultiplier(move.type, defender.type);
   return base * stabOf(attacker.type, move.type) * eff * AVERAGE_RANDOM;
 }
 
 /** 사용할 수 있는 기술 슬롯별 예상 피해 목록 */
 export function scoreMoves(attacker, defender) {
   const list = [];
-  attacker.moves.forEach((id, slot) => {
+  battleMoveIds(attacker).forEach((id, slot) => {
     const move = getMove(id);
-    if (!move || !move.usable) return; // 존재하지 않거나 구현되지 않은 기술은 후보에서 제외
+    if (!move?.usable && id !== STRUGGLE_MOVE_ID) return;
     list.push({ slot, moveId: id, name: move.name, expected: expectedDamage(attacker, defender, move) });
   });
   return list;

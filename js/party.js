@@ -1,14 +1,16 @@
 // 포켓몬 개체 생성과 성장 (GDD 7쪽 · 지시서 16항)
 // moves는 장착 기술, learnedMoves는 지금까지 배운 기술 목록이다.
-import { defaultMoves, movesLearnedBetween, getMove, getSpecies, SPECIES, MOVE_SLOTS } from './data.js';
+import { defaultMoves, movesLearnedBetween, getMove, getSpecies, isBattleMove, SPECIES, MOVE_SLOTS } from './data.js';
 import { randInt } from './rng.js';
 
 export const MAX_LEVEL = 100;
 export const PROMOTION_LESSON_LIMIT = 5;
 
 const machineAvailability = new Map();
+const preEvolution = new Map();
 for (const mon of SPECIES.values()) {
   for (const id of mon.machineMoves) machineAvailability.set(id, (machineAvailability.get(id) ?? 0) + 1);
+  for (const id of mon.evolution?.targets ?? []) preEvolution.set(id, mon.id);
 }
 
 function lessonPrice(move) {
@@ -28,36 +30,36 @@ export function promotionMoveOptions(mon) {
 }
 
 export function knownMoveIds(mon) {
-  const learned = mon.learnedMoves ?? [
-    ...movesLearnedBetween(mon.speciesId, -1, mon.level), ...(getSpecies(mon.speciesId).evolutionMoves ?? []),
-  ];
-  return [...new Set([...learned, ...mon.moves])];
+  const learned = mon.learnedMoves ?? movesLearnedBetween(mon.speciesId, -1, mon.level);
+  return [...new Set([...learned, ...mon.moves].filter(isBattleMove))];
 }
 
-/** 기존 장착 기술을 보존하고 빈 칸에 배운 기술과 기본기를 넣는다. */
-export function initializeMoveSet(mon) {
-  const { speciesId, moves } = mon;
-  const known = knownMoveIds(mon);
-  for (let i = known.length - 1; i >= 0 && moves.length < MOVE_SLOTS; i--) {
-    if (!moves.includes(known[i])) moves.push(known[i]);
+/** 구버전의 자동 보충 기술을 정리하되 진화 전에 배운 기술은 유지한다. */
+export function repairSavedMoveSet(mon) {
+  const allowed = new Set();
+  for (let id = mon.speciesId; id != null; id = preEvolution.get(id)) {
+    const species = getSpecies(id);
+    for (const move of movesLearnedBetween(id, -1, mon.level)) allowed.add(move);
+    for (const move of species.evolutionMoves ?? []) allowed.add(move);
+    // 이전 저장본에는 무료 보충과 유료 교습을 구분하는 기록이 없다.
+    if (mon.manualMoves) for (const move of species.machineMoves) allowed.add(move);
   }
-  if (moves.length < MOVE_SLOTS) {
-    const sp = getSpecies(speciesId);
-    const candidates = sp.machineMoves.map(getMove).filter((m) => m?.usable && m.power > 0);
-    const preference = (m) => m.power <= 50 && m.priority <= 0 ? Math.abs(m.power - 40) : m.power + 50;
-    candidates.sort((a, b) => preference(a) - preference(b));
-    for (const move of candidates) {
-      if (!moves.includes(move.id)) moves.push(move.id);
-      if (moves.length === MOVE_SLOTS) break;
-    }
+  const learned = knownMoveIds(mon).filter((id) => allowed.has(id));
+  const moves = [...new Set(mon.moves.filter((id) => learned.includes(id)))].slice(0, MOVE_SLOTS);
+  for (let i = learned.length - 1; i >= 0 && moves.length < Math.min(mon.moves.length, MOVE_SLOTS); i--) {
+    if (!moves.includes(learned[i])) moves.push(learned[i]);
   }
-  mon.learnedMoves = [...new Set([...known, ...moves])];
-  return mon;
+  mon.moves = moves;
+  mon.learnedMoves = learned;
 }
 
 export function createMon(state, speciesId, level) {
   const uid = state ? `m${state.nextUid++}` : `tmp-${speciesId}-${level}`;
-  return initializeMoveSet({ uid, speciesId, level, moves: defaultMoves(speciesId, level) });
+  return {
+    uid, speciesId, level,
+    moves: defaultMoves(speciesId, level),
+    learnedMoves: [...new Set(movesLearnedBetween(speciesId, -1, level))],
+  };
 }
 
 /**
@@ -87,7 +89,7 @@ export function levelUp(mon, amount, rng) {
   mon.learnedMoves = knownMoveIds(mon);
   const learned = [];
   const evolutions = [];
-  for (let level = Math.min(from + 1, to); level <= to; level++) {
+  for (let level = from + 1; level <= to; level++) {
     mon.level = level;
     const newMoves = movesLearnedBetween(mon.speciesId, level - 1, level);
     const stages = evolveIfReady(mon, rng);
@@ -96,7 +98,7 @@ export function levelUp(mon, amount, rng) {
       newMoves.push(...(getSpecies(stage.to).evolutionMoves ?? []), ...movesLearnedBetween(stage.to, level - 1, level));
     }
     for (const id of newMoves) {
-      if (mon.learnedMoves.includes(id)) continue;
+      if (!isBattleMove(id) || mon.learnedMoves.includes(id)) continue;
       mon.learnedMoves.push(id);
       if (mon.moves.length === MOVE_SLOTS && !mon.manualMoves) mon.moves.shift();
       if (mon.moves.length < MOVE_SLOTS) mon.moves.push(id);
