@@ -3,6 +3,7 @@
 import { validateSave } from './state.js';
 import { emptyRanking } from './ranking.js';
 import { initializeMoveSet } from './party.js';
+import { MOVE_SLOTS } from './data.js';
 
 export const SAVE_KEY = 'rocket-mini:save:v1';
 export const RANKING_KEY = 'rocket-mini:ranking:v1';
@@ -38,7 +39,7 @@ export function loadGame(custom) {
     const problems = validateSave(obj);
     if (problems.length) return { status: 'corrupt', problems };
     for (const mon of obj.party) {
-      if (!mon.learnedMoves) initializeMoveSet(mon);
+      if (!mon.learnedMoves || mon.moves.length < MOVE_SLOTS) initializeMoveSet(mon);
     }
     return { status: 'ok', state: obj };
   } catch (e) {

@@ -43,9 +43,10 @@ export function initializeMoveSet(mon) {
   }
   if (moves.length < MOVE_SLOTS) {
     const sp = getSpecies(speciesId);
-    const basics = sp.machineMoves.map(getMove).filter((m) => m?.usable && m.power > 0 && m.power <= 50 && m.priority <= 0);
-    basics.sort((a, b) => Math.abs(a.power - 40) - Math.abs(b.power - 40));
-    for (const move of basics) {
+    const candidates = sp.machineMoves.map(getMove).filter((m) => m?.usable && m.power > 0);
+    const preference = (m) => m.power <= 50 && m.priority <= 0 ? Math.abs(m.power - 40) : m.power + 50;
+    candidates.sort((a, b) => preference(a) - preference(b));
+    for (const move of candidates) {
       if (!moves.includes(move.id)) moves.push(move.id);
       if (moves.length === MOVE_SLOTS) break;
     }
