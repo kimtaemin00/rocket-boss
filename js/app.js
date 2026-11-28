@@ -6,7 +6,7 @@ import { autoPlayerAction } from './battle.js';
 import { randomSeed } from './rng.js';
 import { addRecord } from './ranking.js';
 import { saveGame, loadGame, clearGame, loadRanking, saveRanking } from './storage.js';
-import { chrome, nav, renderTitle, renderStart, renderBase, renderLoot, renderEvent, renderReview, renderEnding, renderParty, renderRanking } from './ui/screens.js';
+import { chrome, nav, renderTitle, renderStart, renderBase, renderTraining, renderLoot, renderEvent, renderReview, renderEnding, renderParty, renderRanking } from './ui/screens.js';
 import { renderBattle, animateEvents, displayOf } from './ui/battleView.js';
 import { toast } from './ui/components.js';
 
@@ -19,7 +19,7 @@ let saveStatus = null; // 'ok' | 'fail'
 let busy = false;
 let retreatQueued = false;
 let autoTimer;
-const ui = { view: 'title', starterSel: 19, nameInput: '로켓단원', lootSel: 0, switchOpen: false, auto: false, fast: false };
+const ui = { view: 'title', starterSel: 19, nameInput: '로켓단원', lootSel: 0, trainingOpen: false, switchOpen: false, auto: false, fast: false };
 
 const titleCtx = () => {
   const l = loadGame();
@@ -39,7 +39,7 @@ function screenView() {
   if (!state) return renderTitle(titleCtx());
   switch (state.screen) {
     case 'start': return renderStart(state, ui);
-    case 'base': return renderBase(state);
+    case 'base': return ui.trainingOpen ? renderTraining(state) : renderBase(state);
     case 'battle':
     case 'switch': return renderBattle(state, ui);
     case 'loot': return renderLoot(state, ui);
@@ -81,6 +81,7 @@ async function act(action) {
   clearTimeout(autoTimer);
   state = res.state;
   persist();
+  if (state.screen !== 'base') ui.trainingOpen = false;
   if (!state.loot) ui.lootSel = 0;
   if (['move', 'switch', 'retreat'].includes(action.type)) ui.switchOpen = false;
   const b = state.battle;
@@ -118,6 +119,7 @@ function startNew() {
   state = createNewGame(randomSeed(), ui.nameInput);
   ui.view = 'game';
   ui.starterSel = 19;
+  ui.trainingOpen = false;
   render();
 }
 
@@ -126,6 +128,7 @@ function onUi(cmd) {
   if (k === 'view') {
     if (v === 'game' && !state) ui.view = 'title';
     else ui.view = v;
+    ui.trainingOpen = false;
   } else if (k === 'newgame') return startNew();
   else if (k === 'continue') {
     const l = loadGame();
@@ -136,6 +139,7 @@ function onUi(cmd) {
     ui.lootSel = state.loot?.pendingReplace?.index ?? 0;
   } else if (k === 'starter') ui.starterSel = Number(v);
   else if (k === 'loot') ui.lootSel = Number(v);
+  else if (k === 'training') ui.trainingOpen = v === 'open';
   else if (k === 'switch') ui.switchOpen = v === 'open';
   else if (k === 'auto') {
     ui.auto = !ui.auto;

@@ -11,7 +11,7 @@
 // ============================================================
 import { nextRandom } from './rng.js';
 import { getSpecies } from './data.js';
-import { teamFrom, patrolLevel } from './encounter.js';
+import { teamFrom, patrolLevel, RAID_LEVEL_BOOST } from './encounter.js';
 import { levelUp, growthLines } from './party.js';
 
 // ---------- 예약 큐 ----------
@@ -69,29 +69,61 @@ const payFine = (draft, max) => {
   return fine;
 };
 
+export const LEGEND_TIP_COST = 200;
+
+export function canBuyLegendTip(state) {
+  return state.rank >= 3 && state.flags.legend.status === 'none';
+}
+
+export function buyLegendTip(draft) {
+  draft.money -= LEGEND_TIP_COST;
+  draft.flags.legend.status = 'info';
+  reserve(draft, 'burnedTower', draft.actNo + 1);
+}
+
+export function canResumeLegendTrail(state) {
+  return state.flags.legend.status === 'missed' && !hasReservation(state, 'legendBattle') && !hasReservation(state, 'legendRematch');
+}
+
+export function scheduleLegendRematch(draft) {
+  draft.flags.legend.status = 'missed';
+  reserve(draft, 'legendRematch', draft.actNo + 2);
+}
+
 /** 모든 사건. weight/condition이 있는 것만 룰렛 후보가 되고, 나머지는 예약으로만 등장한다. */
 export const EVENTS = {
   ordinary: {
-    title: '평범한 하루', place: '로켓단 본부', weight: () => 40, condition: () => true,
-    text: () => '오늘은 별일 없이 지나갔다. 본부에 돌아가 하루를 정리하자.',
-    choices: () => [
-      { id: 'report', label: '본부에 보고서를 낸다', note: '공적 +2' },
-      { id: 'hide', label: '조용히 숨어 지낸다', note: '수배도 −4' },
-    ],
+    title: '뒷골목의 제보', place: '폐쇄된 물류 창고', weight: () => 40, condition: () => true,
+    text: (s) => s.raidIntel
+      ? '급습할 장소는 이미 확보했다. 연락책이 남은 정보를 사 가겠다고 한다.'
+      : '희귀 포켓몬을 데리고 다니는 트레이너의 이동 경로가 들어왔다. 가까운 골목엔 경찰도 돌고 있다.',
+    choices(s) {
+      const options = [
+        { id: 'report', label: '제보를 본부에 넘긴다', note: '정보료 +80원' },
+        { id: 'hide', label: '잠복해서 순찰을 피한다', note: '수배도 최대 −10' },
+      ];
+      if (!s.raidIntel) options.unshift({ id: 'raid', label: '희귀 포켓몬을 노리고 급습한다', note: `다음 작전 상대 Lv.+${RAID_LEVEL_BOOST} · 승리 시 자금과 수배도 증가 두 배` });
+      return options;
+    },
     choose(d, ev, c) {
-      if (c === 'report') { d.fame += 2; return { lines: ['성실한 보고서가 간부 눈에 띄었다. 공적 +2'] }; }
-      d.wanted = clampWanted(d.wanted - 4);
-      return { lines: ['하루 종일 몸을 사렸다. 수배도 −4'] };
+      if (c === 'raid') {
+        d.raidIntel = true;
+        return { lines: ['급습 지점을 확보했다. 다음 현장 작전에서 희귀 포켓몬을 만난다.'] };
+      }
+      if (c === 'report') { d.money += 80; return { lines: ['본부에 제보를 넘겼다. 정보료 +80원'] }; }
+      const reduction = Math.min(d.wanted, 10);
+      d.wanted -= reduction;
+      return { lines: [reduction ? `순찰이 지나갈 때까지 기다렸다. 수배도 −${reduction}` : '순찰이 지나갔다. 수배도 0 유지'] };
     },
   },
 
   blackMarket: {
     title: '암시장', place: '골든볼 브리지 뒷골목', weight: () => 15, condition: () => true,
-    text: (s) => '수상한 상인이 손짓한다. "좋은 물건 있어."' + (s.rank >= 3 && s.flags.legend.status === 'none' ? ' 상인이 불탄탑 이야기를 슬쩍 꺼낸다.' : ''),
+    text: (s) => '수상한 상인이 손짓한다. "좋은 물건 있어."' + (canBuyLegendTip(s) ? ' 상인이 불탄탑 이야기를 슬쩍 꺼낸다.' : ''),
     choices(s) {
       const list = [{ id: 'potion', label: '회복약을 산다', note: '100원 · 실프 연전 사이에 사용', cost: 100 }];
-      if (s.rank >= 3 && s.flags.legend.status === 'none') {
-        list.push({ id: 'info', label: '전설 목격 정보를 산다', note: '200원 · 다음 활동 뒤 불탄탑 조사', cost: 200 });
+      if (canBuyLegendTip(s)) {
+        list.push({ id: 'info', label: '전설 목격 정보를 산다', note: `${LEGEND_TIP_COST}원 · 다음 활동 뒤 불탄탑 조사`, cost: LEGEND_TIP_COST });
       }
       list.push({ id: 'pass', label: '그냥 지나간다', note: '변화 없음' });
       return list;
@@ -99,10 +131,8 @@ export const EVENTS = {
     choose(d, ev, c) {
       if (c === 'potion') { d.money -= 100; d.items.potion += 1; return { lines: ['회복약 1개를 샀다. (−100원)'] }; }
       if (c === 'info') {
-        d.money -= 200;
-        d.flags.legend.status = 'info';
-        reserve(d, 'burnedTower', d.actNo + 1);
-        return { lines: ['"인주시티 불탄탑에서 무언가가 목격됐어." (−200원)', '다음 활동 뒤 불탄탑 조사 예정'] };
+        buyLegendTip(d);
+        return { lines: [`"인주시티 불탄탑에서 무언가가 목격됐어." (−${LEGEND_TIP_COST}원)`, '불탄탑 조사 예약'] };
       }
       return { lines: ['괜히 엮이지 않기로 했다.'] };
     },
@@ -224,15 +254,27 @@ export const EVENTS = {
   warehouse: {
     title: '지하 창고', place: '게임코너 지하', weight: () => 10,
     condition: (s) => s.rank >= 2,
-    text: () => '게임코너 지하에서 봉인된 보급 상자를 발견했다.',
+    text: () => '복도에 보급 상자 하나가 놓여 있다. 안쪽 금고에는 더 좋은 물자가 있지만 경비가 돌아올 시간이 다 됐다.',
     choices: () => [
-      { id: 'send', label: '본부로 보낸다', note: '공적 +40' },
-      { id: 'open', label: '직접 연다', note: '활동비 +100원' },
+      { id: 'send', label: '복도의 상자를 본부에 보낸다', note: '공적 +40' },
+      { id: 'open', label: '복도의 상자만 챙겨 빠져나간다', note: '활동비 +100원' },
+      { id: 'vault', label: '경비를 돌파하고 금고를 노린다', note: '헬가·레어코일 · 승리 300원과 회복약 1개 · 패배 최대 100원 손실' },
     ],
     choose(d, ev, c) {
+      if (c === 'vault') {
+        const level = patrolLevel(d.actNo, d.rank);
+        return { battle: { opponentName: '창고 경비', team: teamFrom([[229, level], [82, level - 2]]) } };
+      }
       if (c === 'send') { d.fame += 40; return { lines: ['상자를 본부로 보냈다. 공적 +40 (포켓몬 헌납 횟수에는 포함되지 않음)'] }; }
       d.money += 100;
       return { lines: ['상자 안에 활동비가 들어 있었다. +100원'] };
+    },
+    afterBattle(d, ev, outcome) {
+      if (outcome === 'lose') return { lines: [`경비에게 들켜 챙긴 돈을 놓치고 빠져나왔다. −${payFine(d, 100)}원`] };
+      if (outcome !== 'win') return { lines: ['금고를 열기 전에 후퇴했다.'] };
+      d.money += 300;
+      d.items.potion += 1;
+      return { lines: ['경비를 따돌리고 금고를 털었다. +300원 · 회복약 +1'] };
     },
   },
 
@@ -313,23 +355,26 @@ export const EVENTS = {
     text: (s) => `추적하던 ${getSpecies(s.flags.legend.target).name}이(가) 눈앞에 나타났다! (Lv.32)`,
     choices: () => [
       { id: 'fight', label: '배틀한다', note: '승리 시 영입 기회' },
-      { id: 'leave', label: '이번엔 보내 준다', note: '나중에 재조우 가능' },
+      { id: 'leave', label: '이번엔 보내 준다', note: '두 활동 뒤부터 재도전 가능' },
     ],
     choose(d, ev, c) {
-      if (c === 'leave') { d.flags.legend.status = 'missed'; return { lines: ['전설의 포켓몬은 바람처럼 사라졌다.'] }; }
+      if (c === 'leave') {
+        scheduleLegendRematch(d);
+        return { lines: ['전설의 포켓몬은 바람처럼 사라졌다. 두 활동 뒤부터 다시 추적한다.'] };
+      }
       const t = d.flags.legend.target;
       return { battle: { opponentName: `야생 ${getSpecies(t).name}`, sprite: null, aiType: 'normal', team: teamFrom([[t, 32]]) } };
     },
     afterBattle(d, ev, outcome) {
       if (outcome === 'win') return { legendCapture: true };
-      d.flags.legend.status = 'missed';
-      return { lines: ['전설의 포켓몬을 놓쳤다… 다시 마주칠 기회가 있을지도 모른다.'] };
+      scheduleLegendRematch(d);
+      return { lines: ['전설의 포켓몬을 놓쳤다. 두 활동 뒤부터 다시 추적한다.'] };
     },
   },
 
   legendRematch: {
     title: '전설 재조우', place: '성도 지방 들판', weight: () => 4,
-    condition: (s) => s.flags.legend.status === 'missed' && !hasReservation(s, 'legendBattle'),
+    condition: canResumeLegendTrail,
     text: (s) => `놓쳤던 ${getSpecies(s.flags.legend.target).name}의 기척이 느껴진다! (Lv.32)`,
     choices: (s, ev) => EVENTS.legendBattle.choices(s, ev),
     choose: (d, ev, c) => EVENTS.legendBattle.choose(d, ev, c),

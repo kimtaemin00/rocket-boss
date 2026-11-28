@@ -3,8 +3,9 @@ import { STARTER_IDS, getSpecies } from '../data.js';
 import { calcStats } from '../battle.js';
 import { evaluatePokemon, calculatePartyPower, RANKS, checkPromotion } from '../rules.js';
 import { capacityFor } from '../rewards.js';
-import { EVENTS } from '../events.js';
-import { lootPreview, ACTS_PER_YEAR } from '../state.js';
+import { EVENTS, LEGEND_TIP_COST, canBuyLegendTip, canResumeLegendTrail } from '../events.js';
+import { MAX_LEVEL } from '../party.js';
+import { lootPreview, ACTS_PER_YEAR, TRAINING_LEVELS } from '../state.js';
 import { trainerSpec } from '../encounter.js';
 import { sortRecords } from '../ranking.js';
 import { esc, won, typeBadge, monImg, trainerImg, journey, monRow, moveLine, lines } from './components.js';
@@ -90,7 +91,14 @@ export function renderBase(state) {
   const rv = checkPromotion(state.rank, state.party);
   const pct = rv.required ? Math.min(100, Math.round((rv.power / rv.required) * 100)) : 100;
   const t = rv.trainerKey ? trainerSpec(rv.trainerKey) : null;
-  const reserved = state.reservations.map((r) => `<li>${esc(EVENT_NAMES[r.eventId] ?? r.eventId)} <span class="muted small">· ${r.availableAct <= state.actNo + 1 ? '다음 활동 뒤' : `활동 ${r.availableAct} 이후`} 연락 예정</span></li>`).join('');
+  const reserved = state.reservations.map((r) => {
+    const remaining = r.availableAct - state.actNo;
+    return `<li>${esc(EVENT_NAMES[r.eventId] ?? r.eventId)} <span class="muted small">· ${remaining <= 1 ? '다음 활동 뒤부터' : `${remaining}회 활동 뒤부터`}</span></li>`;
+  }).join('');
+  const trained = state.trainedYear === state.year;
+  const allAtMax = state.party.every((m) => m.level >= MAX_LEVEL);
+  const resumeTrail = canResumeLegendTrail(state);
+  const showTrail = resumeTrail || canBuyLegendTip(state);
   const html = `
   ${state.notice ? `<div class="notice info">${esc(state.notice)}</div>` : ''}
   <section class="card">
@@ -108,11 +116,25 @@ export function renderBase(state) {
     <p class="small" style="margin:6px 0 0">현재 <b>${rv.power}</b> / 기준 ${rv.required}점 · ${rv.eligible ? '<b style="color:var(--green)">연말 승진전 도전 가능</b>' : `<b style="color:var(--red)">${rv.shortfall}점 부족</b>`}
     ${t ? ` · 상대 ${esc(t.name)} (${t.team.map(([s, l]) => `${esc(getSpecies(s).name)} Lv.${l}`).join(', ')})` : ''}</p>
   </section>
+  ${showTrail ? `<section class="card"><h3>불탄탑의 전설</h3>
+    <button class="btn ghost" data-act="legendTip" ${!resumeTrail && state.money < LEGEND_TIP_COST ? 'disabled' : ''}>${resumeTrail ? '다시 추적하기' : `목격 정보 얻기 · ${won(LEGEND_TIP_COST)}`}</button></section>` : ''}
   ${reserved ? `<section class="card"><h3>예약된 연락</h3><ul class="lines">${reserved}</ul></section>` : ''}`;
   const dock = `<div class="btn-row">
-    <button class="btn primary col" data-act="field">현장 작전<span class="sub">배틀 · 강탈 · 활동 1회</span></button>
-    <button class="btn col" data-act="train">합동 훈련<span class="sub">전원 Lv +2 · 활동 1회</span></button></div>`;
+    <button class="btn primary col" data-act="field">${state.raidIntel ? '희귀 포켓몬 급습<span class="sub">승리 자금 두 배 · 활동 1회</span>' : '현장 작전<span class="sub">배틀 · 강탈 · 활동 1회</span>'}</button>
+    <button class="btn col" data-ui="training:open" ${trained || allAtMax ? 'disabled' : ''}>집중 훈련<span class="sub">${trained ? '올해 훈련 완료' : allAtMax ? '파티 전원 최고 레벨' : `한 마리 Lv.+${TRAINING_LEVELS} · 연 1회`}</span></button></div>`;
   return { html, dock };
+}
+
+export function renderTraining(state) {
+  const html = `<section class="card"><h2>집중 훈련</h2>
+    <p class="small muted">활동 1회를 써서 포켓몬 한 마리를 훈련합니다.</p>
+    <div class="choice-list">${state.party.map((mon, index) => {
+      const sp = getSpecies(mon.speciesId);
+      const next = Math.min(MAX_LEVEL, mon.level + TRAINING_LEVELS);
+      return `<button class="choice" data-act="train" data-index="${index}" ${mon.level >= MAX_LEVEL ? 'disabled' : ''}>
+        <b>${esc(sp.name)} ${typeBadge(sp.gameType)}</b><span>${mon.level >= MAX_LEVEL ? '최고 레벨' : `Lv.${mon.level} → Lv.${next}`}</span></button>`;
+    }).join('')}</div></section>`;
+  return { html, dock: '<button class="btn ghost block" data-ui="training:close">취소</button>' };
 }
 
 // ---------------- 전리품 ----------------

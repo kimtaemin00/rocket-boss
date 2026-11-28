@@ -36,6 +36,7 @@ export function renderBattle(state, ui, display) {
   const forced = b.phase === 'forceSwitch';
   const canAuto = b.kind !== 'promotion' && b.eventId !== 'red';
   const canSwitch = b.player.team.some((c, i) => i !== b.player.active && c.hp > 0);
+  const needsSwitch = canSwitch && me.moves.every((id) => typeMultiplier(getMove(id).type, foe.type) === 0);
   const retreat = b.kind === 'field'
     ? `<button class="btn ghost${forced || ui.switchOpen ? ' block' : ''}" data-act="retreat">작전 철수</button>` : '';
   const logLines = (display ? d.log : b.log.slice(-6)).map((l) => `<p class="${l.startsWith('──') ? 'turn' : ''}">${esc(l)}</p>`).join('');
@@ -82,7 +83,7 @@ export function renderBattle(state, ui, display) {
   else if (forced || ui.switchOpen) dock = retreat;
   else {
     dock = `<div class="btn-row ${retreat ? 'field-controls' : canAuto ? 'three' : ''}">
-      <button class="btn white lockable" data-ui="switch:open" ${canSwitch ? '' : 'disabled'}>교체</button>
+      <button class="btn white lockable" data-ui="switch:open" ${canSwitch ? '' : 'disabled'}>${needsSwitch ? '교체 권장' : '교체'}</button>
       ${canAuto ? `<button class="btn ${ui.auto ? 'primary' : 'ghost'}" data-ui="auto">${ui.auto ? '자동 중지' : '자동 전투'}</button>` : ''}
       <button class="btn ghost" data-ui="speed">${ui.fast ? '빠른 연출' : '보통 연출'}</button>${retreat}</div>`;
   }

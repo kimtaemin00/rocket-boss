@@ -2,6 +2,8 @@
 import { ENCOUNTERS, defaultMoves, getSpecies } from './data.js';
 import { nextRandom, pick } from './rng.js';
 
+export const RAID_LEVEL_BOOST = 3;
+
 export function enemyMon(speciesId, level, index) {
   return { uid: `e${index}-${speciesId}`, speciesId, level, moves: defaultMoves(speciesId, level) };
 }
@@ -28,10 +30,10 @@ export function patrolLevel(actNo, rankIndex) {
 }
 
 /** 현장 작전 상대: D·C급 1마리, B급 이상 2마리(둘째는 다른 종, 2레벨 낮음). 10%는 희귀 출현표 */
-export function buildFieldEncounter(actNo, rankIndex, rng) {
+export function buildFieldEncounter(actNo, rankIndex, rng, raid = false) {
   const table = ENCOUNTERS.field.ranks[Math.min(rankIndex, ENCOUNTERS.field.ranks.length - 1)];
-  const level = fieldLevel(actNo, rankIndex);
-  const rare = table.rare.length > 0 && nextRandom(rng) < ENCOUNTERS.field.rareChance;
+  const level = fieldLevel(actNo, rankIndex) + (raid ? RAID_LEVEL_BOOST : 0);
+  const rare = table.rare.length > 0 && (raid || nextRandom(rng) < ENCOUNTERS.field.rareChance);
   const lead = pick(rng, rare ? table.rare : table.common);
   const list = [[lead, level]];
   if (rankIndex >= ENCOUNTERS.field.twoMonFromRank) {

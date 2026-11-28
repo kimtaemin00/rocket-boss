@@ -10,14 +10,14 @@
 // ============================================================
 import { STARTER_IDS, SPECIES, MOVES, getSpecies, getMove } from './data.js';
 import { createRng } from './rng.js';
-import { createMon, levelUp, growthLines } from './party.js';
+import { createMon, levelUp, growthLines, MAX_LEVEL } from './party.js';
 import { createBattle, submitTurn, playerHpList } from './battle.js';
 import { rollSteal } from './rewards.js';
 import {
   previewLoot, applySell, applyDonate, applyRecruitEmpty, applyRecruitReplace, findLowestScoreIndex, capacityFor,
 } from './rewards.js';
-import { EVENTS, selectEvent, registerRetries } from './events.js';
-import { RANKS, FINAL_RANK, calculatePokemonPower, checkPromotion, applyPromotionResult } from './rules.js';
+import { EVENTS, selectEvent, registerRetries, LEGEND_TIP_COST, canBuyLegendTip, buyLegendTip, canResumeLegendTrail, scheduleLegendRematch } from './events.js';
+import { RANKS, FINAL_RANK, calculatePartyPower, checkPromotion, applyPromotionResult } from './rules.js';
 import { buildFieldEncounter, teamFrom, trainerSpec } from './encounter.js';
 
 export const SCHEMA_VERSION = 1;
@@ -27,11 +27,12 @@ export const START_MONEY = 300;
 export const START_LEVEL = 8;
 export const FIELD_WIN_MONEY = 100;
 export const FIELD_WIN_WANTED = 8;
+export const TRAINING_LEVELS = 3;
 
 /** 화면 상태별로 허용되는 행동 (그 밖의 행동은 모두 거부) */
 export const ALLOWED_ACTIONS = {
   start: ['chooseStarter'],
-  base: ['field', 'train'],
+  base: ['field', 'train', 'legendTip'],
   battle: ['move', 'switch', 'retreat', 'battleContinue'],
   switch: ['forceSwitch', 'retreat'],
   loot: ['lootDecide', 'lootReplace', 'legendRelease'],
@@ -62,6 +63,8 @@ export function createNewGame(seed, playerName = '로켓단원') {
     donations: 0,
     actNo: 0,
     yearActs: 0,
+    trainedYear: 0,
+    raidIntel: false,
     party: [],
     nextUid: 1,
     items: { potion: 0 },
@@ -106,28 +109,46 @@ const HANDLERS = {
 
   field(d) {
     startActivity(d);
-    const enc = buildFieldEncounter(d.actNo, d.rank, d.rng);
-    d.lastActivity = { type: 'field', title: `현장 작전 (${enc.trainerClass})`, lines: [] };
+    const raid = d.raidIntel === true;
+    d.raidIntel = false;
+    const enc = buildFieldEncounter(d.actNo, d.rank, d.rng, raid);
+    const title = raid ? '희귀 포켓몬 급습' : '현장 작전';
+    d.lastActivity = { type: 'field', title: `${title} (${enc.trainerClass})`, raid, lines: [] };
     d.battle = createBattle(d.party, enc.team, {
-      kind: 'field', aiType: 'normal', title: `현장 작전 ${d.yearActs}/${ACTS_PER_YEAR}`,
+      kind: 'field', aiType: 'normal', title: `${title} ${d.yearActs}/${ACTS_PER_YEAR}`,
       opponent: { name: enc.trainerClass, sprite: null, rare: enc.rare },
     });
     if (enc.rare) d.battle.log.unshift('희귀한 포켓몬을 데리고 있다!');
     d.screen = 'battle';
   },
 
-  train(d) {
+  train(d, { index = 0 }) {
+    if (d.trainedYear === d.year) fail('올해 집중 훈련은 이미 마쳤다');
+    const mon = d.party[index];
+    if (!Number.isInteger(index) || !mon) fail('훈련할 포켓몬을 골라야 한다');
+    if (mon.level >= MAX_LEVEL) fail('이미 최고 레벨이다');
     startActivity(d);
-    const lines = ['합동 훈련: 파티 전원 레벨 +2'];
-    for (const mon of d.party) {
-      const before = calculatePokemonPower(mon);
-      const name = getSpecies(mon.speciesId).name;
-      const grown = levelUp(mon, 2, d.rng);
-      lines.push(`${name} Lv.${mon.level} (전투력 ${before} → ${calculatePokemonPower(mon)})`);
-      lines.push(...growthLines(grown));
-    }
-    d.lastActivity = { type: 'train', title: '합동 훈련', lines };
+    d.trainedYear = d.year;
+    const before = mon.level;
+    const grown = levelUp(mon, TRAINING_LEVELS, d.rng);
+    const name = getSpecies(mon.speciesId).name;
+    d.lastActivity = {
+      type: 'train', title: '집중 훈련',
+      lines: [`${name} Lv.${before} → Lv.${mon.level} · 파티 전투력 ${calculatePartyPower(d.party)}`, ...growthLines(grown)],
+    };
     startEvent(d);
+  },
+
+  legendTip(d) {
+    if (canResumeLegendTrail(d)) {
+      scheduleLegendRematch(d);
+      d.notice = '전설 추적을 다시 시작했다. 두 활동 뒤부터 재도전할 수 있다.';
+      return;
+    }
+    if (!canBuyLegendTip(d)) fail('지금은 전설 추적을 시작할 수 없다');
+    if (d.money < LEGEND_TIP_COST) fail(`돈이 ${LEGEND_TIP_COST - d.money}원 부족하다`);
+    buyLegendTip(d);
+    d.notice = '불탄탑 조사 일정을 잡았다. 다음 활동 뒤 연락이 온다.';
   },
 
   move(d, { slot }) {
@@ -229,7 +250,7 @@ const HANDLERS = {
   legendRelease(d) {
     if (!d.loot || d.loot.mode !== 'legend' || d.loot.resolved) fail('보내 줄 전설이 없다');
     if (d.loot.pendingReplace) fail('교체 여부를 먼저 정해야 한다');
-    return finishLoot(d, [`${getSpecies(d.flags.legend.target).name}을(를) 보내 주었다. 다시 만날 수 있을지도 모른다.`], 'released');
+    return finishLoot(d, [`${getSpecies(d.flags.legend.target).name}을(를) 보내 주었다. 두 활동 뒤부터 다시 추적한다.`], 'released');
   },
 
   eventChoice(d, { choiceId }) {
@@ -314,9 +335,12 @@ function onBattleOver(d) {
       d.stats.stealTries += 1;
       if (steal.success) d.stats.steals += 1;
       b.result.steal = steal;
-      d.money += FIELD_WIN_MONEY;
-      d.wanted = Math.min(100, d.wanted + FIELD_WIN_WANTED);
-      const lines = [`승리 보상 +${FIELD_WIN_MONEY}원 · 수배도 +${FIELD_WIN_WANTED}`];
+      const multiplier = d.lastActivity.raid ? 2 : 1;
+      const money = FIELD_WIN_MONEY * multiplier;
+      const wanted = Math.min(100 - d.wanted, FIELD_WIN_WANTED * multiplier);
+      d.money += money;
+      d.wanted += wanted;
+      const lines = [`승리 보상 +${money}원${wanted ? ` · 수배도 +${wanted}` : ''}`];
       for (const mon of d.party) {
         const name = getSpecies(mon.speciesId).name;
         const grown = levelUp(mon, 1, d.rng);
@@ -361,7 +385,8 @@ function finishLoot(d, lines, how) {
   const loot = d.loot;
   loot.resolved = true;
   if (loot.mode === 'legend') {
-    d.flags.legend.status = how === 'recruited' ? 'caught' : 'missed';
+    if (how === 'recruited') d.flags.legend.status = 'caught';
+    else scheduleLegendRematch(d);
     d.loot = null;
     d.event.result = { lines };
     d.screen = 'event';
