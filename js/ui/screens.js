@@ -15,8 +15,7 @@ const EVENT_NAMES = Object.fromEntries(Object.entries(EVENTS).map(([k, v]) => [k
 export function chrome(state, saveStatus) {
   const inRun = state && state.screen !== 'start';
   const sub = inRun ? `${esc(state.playerName)} · ${state.age}세 · ${state.year}년 차` : '10세에 입단해 로켓단 보스까지';
-  const badge = saveStatus === 'fail' ? '<span class="savebadge bad" title="이 창을 닫으면 진행이 사라집니다">저장되지 않음</span>'
-    : saveStatus === 'ok' ? '<span class="savebadge">자동 저장됨</span>' : '';
+  const badge = saveStatus === 'fail' ? '<span class="savebadge" title="이 창을 닫으면 진행이 사라집니다">저장되지 않음</span>' : '';
   let status = '';
   if (inRun) {
     status = `<div class="status" aria-label="현재 상태">
