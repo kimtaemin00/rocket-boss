@@ -275,7 +275,7 @@ const HANDLERS = {
         d.screen = 'loot';
         return;
       }
-      d.event.result = { lines: res.lines };
+      d.event.result = { lines: b.result.lines };
       d.screen = 'event';
       return;
     }
@@ -473,9 +473,13 @@ function onBattleOver(d) {
   for (const mon of d.party) {
     mon.hp = b.player.team.find((member) => member.uid === mon.uid)?.hp ?? pokemonHp(mon).current;
   }
-  // 전멸했을 때도 현장 작전을 계속할 수 있도록 선두 한 마리를 응급 처치한다.
+  // 배틀의 HP 기록은 유지하고, 다음 전투에 나갈 파티만 회복시킨다.
   if (d.party.length && d.party.every((mon) => mon.hp === 0)) {
-    d.party[0].hp = Math.ceil(pokemonHp(d.party[0]).max / 3);
+    const rank = RANKS[d.rank];
+    const lost = Math.min(d.money, rank.wipeLoss);
+    d.money -= lost;
+    for (const mon of d.party) delete mon.hp;
+    b.result.lines.push(`파티 전멸 · 전원 HP 회복 · ${rank.short} 손실 ${lost}원`);
   }
   if (b.kind === 'field') {
     if (outcome === 'win') {
@@ -490,7 +494,8 @@ function onBattleOver(d) {
       const wanted = Math.min(100 - d.wanted, FIELD_WIN_WANTED * multiplier);
       d.money += money;
       d.wanted += wanted;
-      const lines = [`승리 보상 +${money}원${wanted ? ` · 수배도 +${wanted}` : ''}`];
+      const { lines } = b.result;
+      lines.push(`승리 보상 +${money}원${wanted ? ` · 수배도 +${wanted}` : ''}`);
       for (const mon of d.party) {
         const name = getSpecies(mon.speciesId).name;
         const grown = levelUp(mon, d.ended ? 2 : 1, d.rng);
@@ -498,24 +503,22 @@ function onBattleOver(d) {
         lines.push(...growthLines(grown));
       }
       lines.push(steal.success ? '강탈 성공!' : '강탈 실패');
-      b.result.lines = lines;
-      d.lastActivity.lines.push(...lines);
       d.loot = steal.success || d.lastActivity.elite
         ? { mode: 'field', candidates: b.enemy.team.map((c) => ({ speciesId: c.speciesId, level: c.level })), resolved: false, pendingReplace: null, steal }
         : null;
       if (d.lastActivity.elite && !steal.success) lines.push('엘리트 트레이너를 이겨 포켓몬 영입 기회를 얻었다.');
     } else {
       d.stats.fieldLosses += 1;
-      b.result.lines = ['작전 보상을 받지 못했다.'];
-      d.lastActivity.lines.push(...b.result.lines);
+      b.result.lines.push('작전 보상을 받지 못했다.');
       d.loot = null;
     }
+    d.lastActivity.lines.push(...b.result.lines);
     return;
   }
   if (b.kind === 'event') {
     const res = EVENTS[b.eventId].afterBattle(d, d.event, outcome, b);
     b.result.eventRes = res;
-    b.result.lines = res.lines ?? (res.stage === 'break' ? ['1차전 승리! 남은 HP를 그대로 이어 간다.'] : ['승리! 전설의 포켓몬을 영입할 기회다.']);
+    b.result.lines.push(...(res.lines ?? (res.stage === 'break' ? ['1차전 승리! 남은 HP를 그대로 이어 간다.'] : ['승리! 전설의 포켓몬을 영입할 기회다.'])));
     return;
   }
   if (b.kind === 'promotion') {
@@ -523,11 +526,11 @@ function onBattleOver(d) {
     const r = applyPromotionResult(d, outcome);
     if (r.isFinal) {
       d.endingRecord = buildRecord(d); // H 랭킹 등록용 기록
-      b.result.lines = ['비주기를 쓰러뜨렸다! 로켓단 보스에 취임했다!'];
+      b.result.lines.push('비주기를 쓰러뜨렸다! 로켓단 보스에 취임했다!');
     } else if (r.promoted) {
-      b.result.lines = [`승진전 승리! ${RANKS[r.from].name} → ${RANKS[r.to].name}`, `파티 정원 ${capacityFor(r.to)}마리`];
+      b.result.lines.push(`승진전 승리! ${RANKS[r.from].name} → ${RANKS[r.to].name}`, `파티 정원 ${capacityFor(r.to)}마리`);
     } else {
-      b.result.lines = [`승진전 ${outcome === 'lose' ? '패배' : '무승부'}. ${RANKS[d.rank].name} 유지.`];
+      b.result.lines.push(`승진전 ${outcome === 'lose' ? '패배' : '무승부'}. ${RANKS[d.rank].name} 유지.`);
     }
   }
 }
