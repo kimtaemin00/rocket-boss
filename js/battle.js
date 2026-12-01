@@ -31,10 +31,9 @@ export function baseDamage(level, power, atk, def) {
   return Math.floor(((2 * level + 10) * power * atk) / (def * 250)) + 2;
 }
 
-/** 기술이 공격자의 타입 중 하나와 일치하면 자속 보너스를 적용한다. */
+/** 자속: 공격자의 게임용 주 타입과 기술 타입이 같으면 1.5 */
 export function stabOf(attackerType, moveType) {
-  const types = Array.isArray(attackerType) ? attackerType : [attackerType];
-  return types.includes(moveType) ? 1.5 : 1;
+  return attackerType === moveType ? 1.5 : 1;
 }
 
 /**
@@ -64,7 +63,7 @@ export function makeCombatant(mon, hp) {
     uid: mon.uid,
     speciesId: mon.speciesId,
     name: sp.name,
-    type: sp.gen2Types,
+    type: sp.gameType,
     level: mon.level,
     moves: mon.moves.filter((id) => getMove(id)?.usable).slice(0, MOVE_SLOTS),
     stats,
@@ -77,7 +76,7 @@ export function makeCombatant(mon, hp) {
  * spec: { kind, aiType, title, opponent:{name, sprite}, eventId?, hpOverride?: {uid: hp} }
  */
 export function createBattle(playerParty, enemyParty, spec) {
-  const player = playerParty.map((m) => makeCombatant(m, spec.hpOverride?.[m.uid] ?? m.hp));
+  const player = playerParty.map((m) => makeCombatant(m, spec.hpOverride?.[m.uid]));
   const enemy = enemyParty.map((m) => makeCombatant(m));
   const firstAlive = player.findIndex((c) => c.hp > 0);
   return {

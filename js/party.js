@@ -2,7 +2,6 @@
 // moves는 장착 기술, learnedMoves는 지금까지 배운 기술 목록이다.
 import { defaultMoves, movesLearnedBetween, getMove, getSpecies, isBattleMove, SPECIES, MOVE_SLOTS } from './data.js';
 import { randInt } from './rng.js';
-import { calcStats } from './battle.js';
 
 export const MAX_LEVEL = 100;
 export const PROMOTION_LESSON_LIMIT = 5;
@@ -15,9 +14,9 @@ for (const mon of SPECIES.values()) {
 }
 
 function lessonPrice(move) {
-  if (move.power >= 100 || machineAvailability.get(move.id) <= 6) return 850;
-  if (move.power >= 90) return 650;
-  return move.power >= 75 ? 450 : 280;
+  if (move.power >= 100 || machineAvailability.get(move.id) <= 6) return 550;
+  if (move.power >= 90) return 450;
+  return move.power >= 75 ? 300 : 200;
 }
 
 export function promotionMoveOptions(mon) {
@@ -33,16 +32,6 @@ export function promotionMoveOptions(mon) {
 export function knownMoveIds(mon) {
   const learned = mon.learnedMoves ?? movesLearnedBetween(mon.speciesId, -1, mon.level);
   return [...new Set([...learned, ...mon.moves].filter(isBattleMove))];
-}
-
-export function nextMoveLesson(party) {
-  const mon = party.find((member) => member.pendingMoves?.length);
-  return mon ? { mon, move: getMove(mon.pendingMoves[0]) } : null;
-}
-
-export function pokemonHp(mon) {
-  const max = calcStats(getSpecies(mon.speciesId).base, mon.level).maxHp;
-  return { current: Math.min(mon.hp ?? max, max), max };
 }
 
 /** 구버전의 자동 보충 기술을 정리하되 진화 전에 배운 기술은 유지한다. */
@@ -91,15 +80,14 @@ export function evolveIfReady(mon, rng) {
 }
 
 /**
- * 레벨별 기술 선택을 예약하고 해당 레벨에서 진화한다.
- * 반환: { offered: 배울 수 있는 기술 이름[], evolutions: [{from, to}] }
+ * 레벨별 기술을 배우고 해당 레벨에서 진화한다. 장착 칸이 가득 차도 배운 기술은 남긴다.
+ * 반환: { learned: 새로 배운 기술 이름[], evolutions: [{from, to}] }
  */
 export function levelUp(mon, amount, rng) {
   const from = mon.level;
   const to = Math.min(MAX_LEVEL, from + amount);
   mon.learnedMoves = knownMoveIds(mon);
-  const beforeHp = pokemonHp(mon);
-  const offered = [];
+  const learned = [];
   const evolutions = [];
   for (let level = from + 1; level <= to; level++) {
     mon.level = level;
@@ -110,18 +98,19 @@ export function levelUp(mon, amount, rng) {
       newMoves.push(...(getSpecies(stage.to).evolutionMoves ?? []), ...movesLearnedBetween(stage.to, level - 1, level));
     }
     for (const id of newMoves) {
-      if (!isBattleMove(id) || mon.learnedMoves.includes(id) || mon.pendingMoves?.includes(id)) continue;
-      (mon.pendingMoves ??= []).push(id);
-      offered.push(getMove(id).name);
+      if (!isBattleMove(id) || mon.learnedMoves.includes(id)) continue;
+      mon.learnedMoves.push(id);
+      if (mon.moves.length === MOVE_SLOTS && !mon.manualMoves) mon.moves.shift();
+      if (mon.moves.length < MOVE_SLOTS) mon.moves.push(id);
+      learned.push(getMove(id).name);
     }
   }
-  if (mon.hp != null && mon.hp > 0) mon.hp = Math.max(1, beforeHp.current + pokemonHp(mon).max - beforeHp.max);
-  return { offered, evolutions };
+  return { learned, evolutions };
 }
 
 /** 화면 기록용 문장 */
 export function growthLines(result) {
   const lines = result.evolutions.map((e) => `  ${getSpecies(e.from).name}은(는) ${getSpecies(e.to).name}(으)로 진화했다!`);
-  lines.push(...result.offered.map((m) => `  새 기술 ${m}을(를) 배울 수 있다!`));
+  lines.push(...result.learned.map((m) => `  새 기술 ${m}을(를) 배웠다!`));
   return lines;
 }

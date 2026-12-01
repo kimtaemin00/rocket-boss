@@ -16,7 +16,6 @@ export function esc(value) {
 export const won = (n) => `${Number(n).toLocaleString('ko-KR')}원`;
 
 export function typeBadge(type) {
-  if (Array.isArray(type)) return type.map(typeBadge).join(' ');
   return `<span class="type" style="background:${TYPE_COLORS[type] ?? '#888'}">${esc(typeName(type))}</span>`;
 }
 
@@ -49,7 +48,7 @@ export function monRow(mon) {
   return `<div class="mon">
     ${monImg(mon.speciesId, 'front')}
     <div><div class="nm">${esc(sp.name)} <span class="muted small">Lv.${mon.level}</span></div>
-      <div class="meta">${typeBadge(sp.gen2Types)}</div></div>
+      <div class="meta">${typeBadge(sp.gameType)}</div></div>
     <div class="pw">${v.power}<small>전투력</small></div>
   </div>`;
 }

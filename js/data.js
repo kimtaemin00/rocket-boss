@@ -31,11 +31,9 @@ export function isBattleMove(id) {
   return Number.isInteger(id) && Boolean(MOVES[id]?.usable);
 }
 
-/** 두 방어 타입의 상성 배율을 곱한다. */
-export function typeMultiplier(attackType, defendTypes) {
-  const row = TYPES.chart[attackType];
-  const types = Array.isArray(defendTypes) ? defendTypes : [defendTypes];
-  return types.reduce((result, type) => result * (row?.[type] ?? 1), 1);
+/** 공격 타입 → 방어 타입 배율 (0 / 0.5 / 1 / 2) */
+export function typeMultiplier(attackType, defendType) {
+  return TYPES.chart[attackType]?.[defendType] ?? 1;
 }
 
 export function typeName(type) {
