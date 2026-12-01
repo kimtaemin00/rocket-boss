@@ -36,7 +36,17 @@ export function emptyRanking() {
 
 /** 기록 추가. 같은 runId가 이미 있으면 추가하지 않는다. */
 export function addRecord(ranking, record) {
-  if (ranking.records.some((r) => r.runId === record.runId)) return { ranking, added: false };
+  const existing = ranking.records.find((r) => r.runId === record.runId);
+  if (existing) {
+    const ashMedal = Boolean(existing.ashMedal || record.ashMedal);
+    const redMedal = Boolean(existing.redMedal || record.redMedal);
+    if (ashMedal === Boolean(existing.ashMedal) && redMedal === Boolean(existing.redMedal)) return { ranking, added: false };
+    return {
+      ranking: { ...ranking, records: ranking.records.map((r) => r === existing ? { ...r, ashMedal, redMedal } : r) },
+      added: false,
+      updated: true,
+    };
+  }
   const next = {
     ...ranking,
     nextOrder: ranking.nextOrder + 1,

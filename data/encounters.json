@@ -753,10 +753,10 @@
    "sprite": "senior",
    "ai": "normal",
    "promotion": [
-    { "speciesId": 19, "minLevel": 4, "levelOffset": -8, "moves": [33, 98, 55] },
-    { "speciesId": 41, "minLevel": 4, "levelOffset": -8, "moves": [17, 44] },
-    { "speciesId": 27, "minLevel": 4, "levelOffset": -7, "moves": [10, 189, 40] },
-    { "speciesId": 23, "minLevel": 5, "levelOffset": -6, "moves": [51, 44] }
+    { "speciesId": 19, "minLevel": 6, "levelOffset": -6, "moves": [33, 98, 55] },
+    { "speciesId": 41, "minLevel": 6, "levelOffset": -5, "moves": [17, 44] },
+    { "speciesId": 27, "minLevel": 7, "levelOffset": -5, "moves": [10, 189, 40] },
+    { "speciesId": 23, "minLevel": 8, "levelOffset": -3, "moves": [51, 44] }
    ]
   },
   "fieldLeader": {
@@ -764,10 +764,10 @@
    "sprite": "leader",
    "ai": "normal",
    "promotion": [
-    { "speciesId": 81, "minLevel": 7, "levelOffset": -10, "moves": [84, 129] },
-    { "speciesId": 42, "minLevel": 8, "levelOffset": -9, "moves": [17, 44, 211] },
-    { "speciesId": 67, "minLevel": 9, "levelOffset": -8, "moves": [2, 29, 189] },
-    { "speciesId": 20, "minLevel": 11, "levelOffset": -6, "moves": [158, 98, 55, 247] }
+    { "speciesId": 81, "minLevel": 10, "levelOffset": -8, "moves": [84, 129] },
+    { "speciesId": 42, "minLevel": 11, "levelOffset": -7, "moves": [17, 44, 211] },
+    { "speciesId": 67, "minLevel": 11, "levelOffset": -6, "moves": [2, 29, 189] },
+    { "speciesId": 20, "minLevel": 13, "levelOffset": -4, "moves": [158, 98, 55, 247] }
    ]
   },
   "petrel": {
@@ -775,11 +775,11 @@
    "sprite": "petrel",
    "ai": "boss",
    "promotion": [
-    { "speciesId": 42, "minLevel": 10, "levelOffset": -12, "moves": [72, 44, 17, 211] },
-    { "speciesId": 171, "minLevel": 12, "levelOffset": -11, "moves": [127, 209, 36] },
-    { "speciesId": 89, "minLevel": 13, "levelOffset": -11, "moves": [124, 8, 202] },
-    { "speciesId": 94, "minLevel": 14, "levelOffset": -9, "moves": [122, 8, 7, 9] },
-    { "speciesId": 149, "minLevel": 18, "levelOffset": -4, "moves": [225, 17, 9, 211] }
+    { "speciesId": 42, "minLevel": 14, "levelOffset": -9, "moves": [72, 44, 17, 211] },
+    { "speciesId": 171, "minLevel": 15, "levelOffset": -8, "moves": [127, 209, 36] },
+    { "speciesId": 89, "minLevel": 16, "levelOffset": -8, "moves": [124, 8, 202] },
+    { "speciesId": 94, "minLevel": 18, "levelOffset": -6, "moves": [122, 8, 7, 9] },
+    { "speciesId": 149, "minLevel": 22, "levelOffset": -2, "moves": [225, 17, 9, 211] }
    ]
   },
   "archer": {
@@ -787,11 +787,11 @@
    "sprite": "archer",
    "ai": "boss",
    "promotion": [
-    { "speciesId": 229, "minLevel": 15, "levelOffset": -12, "moves": [242, 53, 188, 231] },
-    { "speciesId": 196, "minLevel": 16, "levelOffset": -11, "moves": [60, 247, 98, 231] },
-    { "speciesId": 214, "minLevel": 17, "levelOffset": -10, "moves": [224, 249, 30] },
-    { "speciesId": 208, "minLevel": 19, "levelOffset": -8, "moves": [231, 89, 242, 88] },
-    { "speciesId": 248, "minLevel": 23, "levelOffset": -3, "moves": [157, 242, 89, 57] }
+    { "speciesId": 229, "minLevel": 19, "levelOffset": -9, "moves": [242, 53, 188, 231] },
+    { "speciesId": 196, "minLevel": 20, "levelOffset": -8, "moves": [60, 247, 98, 231] },
+    { "speciesId": 214, "minLevel": 21, "levelOffset": -7, "moves": [224, 249, 30] },
+    { "speciesId": 208, "minLevel": 23, "levelOffset": -6, "moves": [231, 89, 242, 88] },
+    { "speciesId": 248, "minLevel": 27, "levelOffset": -1, "moves": [157, 242, 89, 57] }
    ]
   },
   "giovanni": {
@@ -822,22 +822,27 @@
   "ash": {
    "name": "지우",
    "sprite": "ash",
-   "ai": "normal",
-   "species": 25
+   "ai": "boss",
+   "promotion": [
+    { "speciesId": 25, "minLevel": 13, "levelOffset": -5, "moves": [85, 98, 231] },
+    { "speciesId": 158, "minLevel": 12, "levelOffset": -6, "moves": [55, 44, 163] },
+    { "speciesId": 164, "minLevel": 14, "levelOffset": -5, "moves": [403, 93, 36] },
+    { "speciesId": 143, "minLevel": 16, "levelOffset": -4, "moves": [34, 8, 242] },
+    { "speciesId": 153, "minLevel": 15, "levelOffset": -4, "moves": [75, 34, 202] },
+    { "speciesId": 6, "minLevel": 18, "levelOffset": -2, "moves": [53, 17, 337] }
+   ]
   },
   "red": {
    "name": "레드",
    "sprite": "red",
    "ai": "boss",
-   "team": [
-    [
-     25,
-     48
-    ],
-    [
-     20,
-     46
-    ]
+   "promotion": [
+    { "speciesId": 25, "minLevel": 88, "levelOffset": 7, "moves": [344, 231, 98, 85] },
+    { "speciesId": 131, "minLevel": 80, "levelOffset": 1, "moves": [59, 362, 94, 34] },
+    { "speciesId": 143, "minLevel": 82, "levelOffset": 2, "moves": [59, 416, 242, 247] },
+    { "speciesId": 3, "minLevel": 84, "levelOffset": 3, "moves": [338, 188, 202, 402] },
+    { "speciesId": 6, "minLevel": 84, "levelOffset": 4, "moves": [394, 403, 307, 406] },
+    { "speciesId": 9, "minLevel": 84, "levelOffset": 5, "moves": [308, 411, 59, 430] }
    ]
   },
   "silphGuard": {
