@@ -37,6 +37,12 @@ export function loadGame(custom) {
     const obj = JSON.parse(raw);
     const problems = validateSave(obj);
     if (problems.length) return { status: 'corrupt', problems };
+    if (obj.worldVersion !== 2) {
+      obj.worldVersion = 2;
+      obj.flags.red = { status: 'locked', retryYear: null };
+      obj.reservations = obj.reservations.filter((item) => item.eventId !== 'red');
+      if (obj.event?.id === 'red' && obj.ended) obj.event.source = 'postgame';
+    }
     for (const mon of obj.party) repairSavedMoveSet(mon);
     repairSavedBattle(obj);
     return { status: 'ok', state: obj };

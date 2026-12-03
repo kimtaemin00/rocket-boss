@@ -6,7 +6,7 @@ import { autoPlayerAction } from './battle.js';
 import { randomSeed } from './rng.js';
 import { addRecord } from './ranking.js';
 import { saveGame, loadGame, clearGame, loadRanking, saveRanking } from './storage.js';
-import { chrome, nav, renderTitle, renderStart, renderBase, renderTraining, renderLoot, renderEvent, renderReview, renderEnding, renderParty, renderRanking } from './ui/screens.js';
+import { chrome, nav, renderTitle, renderStart, renderBase, renderTraining, renderMarket, renderMoveLesson, renderLoot, renderEvent, renderReview, renderEnding, renderParty, renderRanking } from './ui/screens.js';
 import { renderBattle, animateEvents, displayOf } from './ui/battleView.js';
 import { toast } from './ui/components.js';
 
@@ -21,7 +21,7 @@ let retreatQueued = false;
 let autoTimer;
 const ui = {
   view: 'title', starterSel: 19, nameInput: '로켓단원', lootSel: 0,
-  trainingOpen: false, switchOpen: false, auto: false, fast: false, promotionLead: 0, movePrep: null, partyMovePrep: null,
+  trainingOpen: false, marketOpen: false, switchOpen: false, auto: false, fast: false, promotionLead: 0, movePrep: null, partyMovePrep: null,
 };
 
 const titleCtx = () => {
@@ -34,7 +34,7 @@ function persist() {
   saveStatus = r.ok ? 'ok' : 'fail';
   if (state?.endingRecord) {
     const res = addRecord(ranking, state.endingRecord); // 같은 runId는 한 번만 등록 (H)
-    if (res.added) { ranking = res.ranking; saveRanking(ranking); }
+    if (res.added || res.updated) { ranking = res.ranking; saveRanking(ranking); }
   }
 }
 
@@ -42,7 +42,11 @@ function screenView() {
   if (!state) return renderTitle(titleCtx());
   switch (state.screen) {
     case 'start': return renderStart(state, ui);
-    case 'base': return ui.trainingOpen ? renderTraining(state) : renderBase(state);
+    case 'base':
+      if (ui.trainingOpen) return renderTraining(state);
+      if (ui.marketOpen) return renderMarket(state, ui);
+      return renderBase(state);
+    case 'learn': return renderMoveLesson(state);
     case 'battle':
     case 'switch': return renderBattle(state, ui);
     case 'loot': return renderLoot(state, ui);
@@ -55,14 +59,15 @@ function screenView() {
 
 function render(display) {
   let view;
-  if (ui.view === 'party' && state?.party.length) view = renderParty(state, ui);
+  if (state?.screen === 'learn' && ui.view !== 'title') view = renderMoveLesson(state);
+  else if (ui.view === 'party' && state?.party.length) view = renderParty(state, ui);
   else if (ui.view === 'ranking') view = renderRanking(ranking, state);
   else if (display && state?.battle) view = renderBattle(state, ui, display);
   else view = screenView();
   const inBattle = state && ['battle', 'switch'].includes(state.screen) && state.battle?.phase !== 'over';
   root.innerHTML = chrome(state && ui.view !== 'title' ? state : null, state ? saveStatus : null) + view.html;
   const showDock = ui.view === 'game' || ui.view === 'title';
-  dockEl.innerHTML = `<div class="dock-inner">${showDock ? view.dock : ''}${ui.view === 'title' ? '' : nav(ui.view, state, inBattle)}</div>`;
+  dockEl.innerHTML = `<div class="dock-inner">${showDock ? view.dock : ''}${ui.view === 'title' ? '' : nav(ui.view, state, inBattle || state?.screen === 'learn')}</div>`;
   document.body.classList.toggle('busy', busy);
   root.querySelectorAll('.log').forEach((l) => { l.scrollTop = l.scrollHeight; });
 }
@@ -98,10 +103,13 @@ async function applyAction(action) {
   clearTimeout(autoTimer);
   state = res.state;
   persist();
-  if (state.screen !== 'base') ui.trainingOpen = false;
+  if (state.screen !== 'base') {
+    ui.trainingOpen = false;
+    ui.marketOpen = false;
+  }
   if (state.screen !== 'review') {
     ui.promotionLead = 0;
-    ui.movePrep = null;
+    if (!ui.marketOpen) ui.movePrep = null;
   }
   if (!state.loot) ui.lootSel = 0;
   if (['move', 'switch', 'retreat'].includes(action.type)) ui.switchOpen = false;
@@ -120,7 +128,7 @@ async function applyAction(action) {
   }
   if (!b || b.phase === 'over' || b.phase === 'afterKnockout') ui.auto = false;
   render();
-  if (!['preparePromotionMove', 'equipMove'].includes(action.type)) window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
+  if (!['preparePromotionMove', 'equipMove', 'reorderParty'].includes(action.type)) window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
   if (ui.auto) autoTimer = setTimeout(autoStep, 120);
 }
 
@@ -131,7 +139,7 @@ async function autoStep() {
 }
 
 function startNew() {
-  if (state && !state.ended && state.screen !== 'start') {
+  if (state && state.screen !== 'start') {
     if (!confirm('진행 중인 판을 지우고 새로 입단할까요? (명예의 전당 기록은 남습니다)')) return;
   } else if (!state && loadGame().status === 'ok') {
     if (!confirm('저장된 판이 있어요. 덮어쓰고 새로 입단할까요?')) return;
@@ -141,6 +149,7 @@ function startNew() {
   ui.view = 'game';
   ui.starterSel = 19;
   ui.trainingOpen = false;
+  ui.marketOpen = false;
   render();
 }
 
@@ -150,6 +159,7 @@ function onUi(cmd) {
     if (v === 'game' && !state) ui.view = 'title';
     else ui.view = v;
     ui.trainingOpen = false;
+    ui.marketOpen = false;
   } else if (k === 'newgame') return startNew();
   else if (k === 'continue') {
     const l = loadGame();
@@ -161,6 +171,7 @@ function onUi(cmd) {
   } else if (k === 'starter') ui.starterSel = Number(v);
   else if (k === 'loot') ui.lootSel = Number(v);
   else if (k === 'training') ui.trainingOpen = v === 'open';
+  else if (k === 'market') ui.marketOpen = v === 'open';
   else if (k === 'switch') ui.switchOpen = v === 'open';
   else if (k === 'auto') {
     ui.auto = !ui.auto;
@@ -195,6 +206,7 @@ document.addEventListener('click', (e) => {
   const action = { type: d.act };
   if (d.slot != null) action.slot = Number(d.slot);
   if (d.index != null) action.index = Number(d.index);
+  if (d.to != null) action.to = Number(d.to);
   if (d.choice != null) action.choiceId = d.choice;
   if (d.action != null) action.action = d.action;
   if (d.approve != null) action.approve = d.approve === '1';
@@ -203,7 +215,8 @@ document.addEventListener('click', (e) => {
   if (d.act === 'preparePromotionMove' || d.act === 'equipMove') {
     const panel = btn.closest('details');
     if (d.act === 'preparePromotionMove') {
-      ui.promotionLead = Number(root.querySelector('#promotion-lead').value);
+      const lead = root.querySelector('#promotion-lead');
+      if (lead) ui.promotionLead = Number(lead.value);
       ui.movePrep = action.index;
     } else {
       ui.partyMovePrep = action.index;

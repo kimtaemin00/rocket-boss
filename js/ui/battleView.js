@@ -73,7 +73,7 @@ export function renderBattle(state, ui, display) {
       if (id === STRUGGLE_MOVE_ID) return `<button class="move lockable" data-act="move" data-slot="${slot}"><b>${esc(m.name)}</b><small>사용할 기술 없음 · 반동 피해</small></button>`;
       if (m.power == null) return `<button class="move lockable" data-act="move" data-slot="${slot}"><b>${esc(m.name)}</b><small>상대의 모습·타입·기술 복사</small></button>`;
       const eff = typeMultiplier(m.type, foeMon.type);
-      const effTxt = eff === 0 ? '효과 없음' : eff >= 2 ? '효과 굉장 ×2' : eff <= 0.5 ? '효과 별로 ×0.5' : '';
+      const effTxt = eff === 0 ? '효과 없음' : eff >= 2 ? `효과 굉장 ×${eff}` : eff <= 0.5 ? `효과 별로 ×${eff}` : '';
       const damage = eff === 0 ? '' : ` · 예상 피해 ${expectedDamage(myMon, foeMon, m).toFixed(1)}`;
       return `<button class="move lockable" style="--c:${TYPE_COLORS[m.type]}" data-act="move" data-slot="${slot}"><b>${esc(m.name)}</b><small>${esc(typeName(m.type))} · 위력 ${m.power}${m.priority > 0 ? ' · 선제' : ''}${m.drain > 0 ? ' · 흡수' : m.drain < 0 ? ' · 반동' : ''}${effTxt ? ` · <b>${effTxt}</b>` : ''}${damage}</small></button>`;
     }).join('')}</div>`;
@@ -83,10 +83,10 @@ export function renderBattle(state, ui, display) {
     <div class="battle-head"><div><p class="eyebrow">${esc(b.title || KIND_LABEL[b.kind] || '배틀')}</p>
       <h2>vs ${esc(b.opponent.name)}${b.opponent.rare ? ' <span class="chip warn">희귀</span>' : ''}</h2></div><span class="chip" data-turn>턴 ${Math.min(d.turn, MAX_TURNS)}</span></div>
     <div class="arena" id="arena" aria-label="배틀 화면">
-      <div class="hpbox enemy" data-box="enemy">${hpBox(b, 'enemy', foe, d.hp[foe.uid], getSpecies(d.forms[foe.uid]).gameType)}</div>
+      <div class="hpbox enemy" data-box="enemy">${hpBox(b, 'enemy', foe, d.hp[foe.uid], getSpecies(d.forms[foe.uid]).gen2Types)}</div>
       <img class="spr enemy pixel ${d.hp[foe.uid] <= 0 ? 'faint' : ''}" data-spr="enemy" src="${spriteSrc(d.forms[foe.uid], 'front')}" alt="상대 ${esc(foe.name)}" onerror="this.onerror=null;this.src='assets/ui/placeholder.svg'">
       <img class="spr player pixel ${d.hp[me.uid] <= 0 ? 'faint' : ''}" data-spr="player" src="${spriteSrc(d.forms[me.uid], 'back')}" alt="내 ${esc(me.name)}" onerror="this.onerror=null;this.src='assets/ui/placeholder.svg'">
-      <div class="hpbox player" data-box="player">${hpBox(b, 'player', me, d.hp[me.uid], getSpecies(d.forms[me.uid]).gameType)}</div>
+      <div class="hpbox player" data-box="player">${hpBox(b, 'player', me, d.hp[me.uid], getSpecies(d.forms[me.uid]).gen2Types)}</div>
     </div>
     <div class="log" id="log" aria-live="polite">${logLines}</div>
     ${controls}

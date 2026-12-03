@@ -11,7 +11,7 @@
 // ============================================================
 import { nextRandom } from './rng.js';
 import { getSpecies } from './data.js';
-import { teamFrom, patrolLevel, RAID_LEVEL_BOOST } from './encounter.js';
+import { buildPromotionTeam, trainerSpec, teamFrom, patrolLevel, RAID_LEVEL_BOOST } from './encounter.js';
 import { levelUp, growthLines } from './party.js';
 
 // ---------- 예약 큐 ----------
@@ -70,6 +70,7 @@ const payFine = (draft, max) => {
 };
 
 export const LEGEND_TIP_COST = 200;
+const towerLegendLevel = (state) => Math.min(98, Math.max(32, ...state.party.map((mon) => mon.level - 1)));
 
 export function canBuyLegendTip(state) {
   return state.rank >= 3 && state.flags.legend.status === 'none';
@@ -96,7 +97,63 @@ function abandonSilph(draft) {
   return { lines: ['1층 경비원과 동시에 쓰러져 작전을 중단했다.', '내년에 다시 도전할 수 있다.'] };
 }
 
+function legendExpedition(id, title, place, speciesId, minRank, minLevel, cost) {
+  const species = getSpecies(speciesId);
+  return {
+    title, place, pokemonId: speciesId, weight: () => 8,
+    condition: (s) => {
+      const status = s.flags.expeditions?.[id];
+      return s.rank >= minRank && status !== 'caught' && (status ?? 0) <= s.actNo;
+    },
+    text: () => `${species.name}의 흔적을 발견했다. 길잡이를 고용하면 은신처까지 갈 수 있다.`,
+    choices: () => [
+      { id: 'fight', label: '은신처를 추적한다', note: `길잡이 비용 ${cost}원 · 승리 시 포획 기회`, cost },
+      { id: 'later', label: '다음 기회를 기다린다' },
+    ],
+    choose(d, ev, choice) {
+      if (choice === 'later') {
+        (d.flags.expeditions ??= {})[id] = d.actNo + 3;
+        return { lines: ['추적을 보류했다. 몇 활동 뒤에 다시 소식이 들어온다.'] };
+      }
+      d.money -= cost;
+      const level = Math.min(100, Math.max(minLevel, ...d.party.map((m) => m.level + 1)));
+      return { battle: { opponentName: `야생 ${species.name}`, aiType: 'boss', team: teamFrom([[speciesId, level]]) } };
+    },
+    afterBattle(d, ev, outcome) {
+      if (outcome === 'win') return { legendCapture: true, expedition: id };
+      (d.flags.expeditions ??= {})[id] = d.actNo + 3;
+      return { lines: [`${species.name}을(를) 놓쳤다. 몇 활동 뒤에 다시 흔적을 찾을 수 있다.`] };
+    },
+  };
+}
+
 export const EVENTS = {
+  iceCavern: legendExpedition('iceCavern', '빙굴의 하얀 날개', '얼음 동굴', 144, 2, 26, 180),
+  thunderCliffs: legendExpedition('thunderCliffs', '낙뢰 절벽의 그림자', '번개 절벽', 145, 3, 30, 240),
+  emberPeak: legendExpedition('emberPeak', '화산 상공의 불꽃', '잿빛 봉우리', 146, 3, 32, 240),
+  whirlpool: legendExpedition('whirlpool', '소용돌이 아래의 울음', '소용돌이 해역', 249, 4, 38, 350),
+  rainbowRidge: legendExpedition('rainbowRidge', '무지개 너머의 불빛', '동쪽 산등성이', 250, 4, 40, 350),
+  lostShipment: {
+    title: '수송단의 분실 상자', place: '화물 정류장', weight: () => 7,
+    condition: (s) => s.actNo >= 2,
+    text: () => '정류장에 주인 잃은 화물이 쌓였다. 상자를 돌려주거나, 보관소를 지키는 트레이너에게 도전할 수 있다.',
+    choices: () => [
+      { id: 'return', label: '상자를 돌려준다', note: '사례금 65원' },
+      { id: 'fight', label: '보관소 트레이너에게 도전한다', note: '승리 시 포켓몬 영입 기회' },
+    ],
+    choose(d, ev, choice) {
+      if (choice === 'return') { d.money += 65; return { lines: ['수송단이 사례금 65원을 건넸다.'] }; }
+      const pool = d.rank < 2 ? [58, 81, 92, 147, 246] : [123, 131, 143, 196, 214, 227, 230];
+      const speciesId = pool[Math.floor(nextRandom(d.rng) * pool.length)];
+      const level = Math.min(98, Math.max(7, ...d.party.map((m) => m.level - 1)));
+      ev.data.reward = { speciesId, level };
+      return { battle: { opponentName: '수송단 호위', aiType: 'boss', team: teamFrom([[speciesId, level]]) } };
+    },
+    afterBattle(d, ev, outcome) {
+      return outcome === 'win' ? { recruit: ev.data.reward, lines: ['호위가 포켓몬 한 마리를 맡겼다.'] }
+        : { lines: ['호위가 상자를 챙겨 떠났다.'] };
+    },
+  },
   mewEncounter: {
     title: '달빛 아래 나타난 뮤', place: '숲 가장자리', pokemonId: 151,
     text: () => '분홍빛 포켓몬이 나뭇가지 사이로 떠올랐다. 뮤를 본 건가? 풀숲에 내려앉은 순간 꼬리가 사라졌다.',
@@ -196,7 +253,7 @@ export const EVENTS = {
     ],
     choose(d, ev, c) {
       if (c === 'bribe') { d.money -= 80; d.wanted = clampWanted(d.wanted - 10); return { lines: ['경찰관은 못 본 척 지나갔다. (−80원, 수배도 −10)'] }; }
-      return { battle: { trainerKey: 'police', team: teamFrom([[19, patrolLevel(d.actNo, d.rank)]]) } };
+      return { battle: { trainerKey: 'police', team: teamFrom([[19, patrolLevel(d)]]) } };
     },
     afterBattle(d, ev, outcome) {
       if (outcome === 'win') {
@@ -218,7 +275,7 @@ export const EVENTS = {
     text: () => '국제경찰 수사관 핸섬이 나타났다. "드디어 꼬리를 잡았군!"',
     choices: () => [{ id: 'fight', label: '배틀로 돌파한다', note: '승리 공적 +80 · 패배 벌금 최대 100원, 수배도 −20' }],
     choose(d) {
-      return { battle: { trainerKey: 'looker', team: teamFrom([[42, patrolLevel(d.actNo, d.rank)]]) } };
+      return { battle: { trainerKey: 'looker', team: teamFrom([[42, patrolLevel(d)]]) } };
     },
     afterBattle(d, ev, outcome) {
       d.flags.handsome = 'done';
@@ -237,14 +294,13 @@ export const EVENTS = {
     condition: (s) => s.flags.ash === 'none',
     text: () => '나옹 모양 열기구가 나무에 걸려 있다. 안에서 낯익은 로켓단 3인조가 도와달라고 외친다.',
     choices: () => [
-      { id: 'help', label: '수리를 돕는다', note: '다음 활동 뒤 지우와 조우' },
+      { id: 'help', label: '수리를 돕는다', note: 'B급부터 지우와 대결 기회' },
       { id: 'pass', label: '못 본 척한다', note: '나중에 다시 만날 수도 있다' },
     ],
     choose(d, ev, c) {
       if (c === 'help') {
-        d.flags.ash = 'reserved';
-        reserve(d, 'ash', d.actNo + 1);
-        return { lines: ['"고맙다냥! 피카츄 데리고 다니는 꼬마를 조심해라냥!"', '다음 활동 뒤 연락 예정'] };
+        d.flags.ash = 'invited';
+        return { lines: ['피카츄를 데리고 다니는 트레이너가 대결을 원한다. B급부터 연락이 온다.'] };
       }
       return { lines: ['열기구는 바람에 흔들리며 멀어졌다.'] };
     },
@@ -252,20 +308,30 @@ export const EVENTS = {
 
   ash: {
     title: '지우와의 조우', place: '태초마을 길목', sprite: 'ash',
-    text: (s) => `피카츄를 데리고 다니는 소년이 앞을 막았다. "로켓단이다! 피카츄, 가자!" (피카츄 Lv.${Math.min(50, lead(s).level + 2)})`,
+    text: () => '지우가 성도리그에서 함께 싸운 여섯 파트너를 데려왔다. 승리하면 지우 격파 훈장을 받는다.',
     choices: () => [
-      { id: 'fight', label: '배틀한다', note: '승리 200원' },
-      { id: 'retreat', label: '동료와 철수한다', note: '회복약 1개' },
+      { id: 'fight', label: '지우와 배틀한다', note: '승리 시 훈장과 360원' },
+      { id: 'retreat', label: '다음 해에 도전한다' },
     ],
-    choose(d, ev, c) {
-      if (c === 'retreat') { d.flags.ash = 'done'; d.items.potion += 1; return { lines: ['동료가 회복약을 챙겨 주며 함께 도망쳤다. 회복약 +1'] }; }
-      return { battle: { trainerKey: 'ash', team: teamFrom([[25, Math.min(50, lead(d).level + 2)]]) } };
+    choose(d, ev, choice) {
+      if (choice === 'retreat') {
+        d.flags.ash = 'wait';
+        d.flags.ashRetryYear = d.year + 1;
+        return { lines: ['내년에 지우와 다시 만날 곳을 정했다.'] };
+      }
+      return { battle: { trainerKey: 'ash', team: buildPromotionTeam(trainerSpec('ash'), d.party) } };
     },
     afterBattle(d, ev, outcome) {
-      d.flags.ash = 'done';
-      if (outcome === 'win') { d.money += 200; return { lines: ['피카츄를 쓰러뜨렸다! 지우가 떨어뜨린 돈을 주웠다. +200원'] }; }
-      if (outcome === 'lose') return { lines: ['"또 졌다아아…" 로켓단답게 날아가 버렸다.'] };
-      return { lines: ['승부가 나지 않았다.'] };
+      if (outcome === 'win') {
+        d.flags.ash = 'done';
+        d.flags.ashMedal = true;
+        if (d.endingRecord) d.endingRecord.ashMedal = true;
+        d.money += 360;
+        return { lines: ['지우 격파 훈장과 360원을 얻었다!'] };
+      }
+      d.flags.ash = 'wait';
+      d.flags.ashRetryYear = d.year + 1;
+      return { lines: ['지우가 내년에 다시 붙자고 했다.'] };
     },
   },
 
@@ -280,7 +346,7 @@ export const EVENTS = {
     ],
     choose(d, ev, c) {
       if (c === 'vault') {
-        const level = patrolLevel(d.actNo, d.rank);
+        const level = patrolLevel(d);
         return { battle: { opponentName: '창고 경비', team: teamFrom([[229, level], [82, level - 2]]) } };
       }
       if (c === 'send') { d.fame += 40; return { lines: ['상자를 본부로 보냈다. 공적 +40 (포켓몬 헌납 횟수에는 포함되지 않음)'] }; }
@@ -363,7 +429,7 @@ export const EVENTS = {
   burnedTower: {
     title: '불탄탑 조사', place: '인주시티 불탄탑',
     text: () => '불탄탑 지하에서 세 마리의 포켓몬이 뛰쳐나갔다! 어느 쪽을 추적할까?',
-    choices: () => [243, 244, 245].map((id) => ({ id: String(id), label: `${getSpecies(id).name} 추적`, note: '다음 활동 뒤 Lv.32와 배틀' })),
+    choices: () => [243, 244, 245].map((id) => ({ id: String(id), label: `${getSpecies(id).name} 추적`, note: '다음 활동 뒤 조우' })),
     choose(d, ev, c) {
       const id = Number(c);
       if (![243, 244, 245].includes(id)) throw new Error('잘못된 추적 대상');
@@ -375,7 +441,7 @@ export const EVENTS = {
 
   legendBattle: {
     title: '전설의 포켓몬 조우', place: '성도 지방 들판',
-    text: (s) => `추적하던 ${getSpecies(s.flags.legend.target).name}이(가) 눈앞에 나타났다! (Lv.32)`,
+    text: (s) => `추적하던 ${getSpecies(s.flags.legend.target).name}이(가) 눈앞에 나타났다! (Lv.${towerLegendLevel(s)})`,
     choices: () => [
       { id: 'fight', label: '배틀한다', note: '승리 시 영입 기회' },
       { id: 'leave', label: '이번엔 보내 준다', note: '두 활동 뒤부터 재도전 가능' },
@@ -386,7 +452,7 @@ export const EVENTS = {
         return { lines: ['전설의 포켓몬은 바람처럼 사라졌다. 두 활동 뒤부터 다시 추적한다.'] };
       }
       const t = d.flags.legend.target;
-      return { battle: { opponentName: `야생 ${getSpecies(t).name}`, sprite: null, aiType: 'normal', team: teamFrom([[t, 32]]) } };
+      return { battle: { opponentName: `야생 ${getSpecies(t).name}`, sprite: null, aiType: 'normal', team: teamFrom([[t, towerLegendLevel(d)]]) } };
     },
     afterBattle(d, ev, outcome) {
       if (outcome === 'win') return { legendCapture: true };
@@ -398,7 +464,7 @@ export const EVENTS = {
   legendRematch: {
     title: '전설 재조우', place: '성도 지방 들판', weight: () => 4,
     condition: canResumeLegendTrail,
-    text: (s) => `놓쳤던 ${getSpecies(s.flags.legend.target).name}의 기척이 느껴진다! (Lv.32)`,
+    text: (s) => `놓쳤던 ${getSpecies(s.flags.legend.target).name}의 기척이 느껴진다! (Lv.${towerLegendLevel(s)})`,
     choices: (s, ev) => EVENTS.legendBattle.choices(s, ev),
     choose: (d, ev, c) => EVENTS.legendBattle.choose(d, ev, c),
     afterBattle: (d, ev, o) => EVENTS.legendBattle.afterBattle(d, ev, o),
@@ -406,19 +472,27 @@ export const EVENTS = {
 
   red: {
     title: '은빛산의 레드', place: '은빛산 정상', sprite: 'red',
-    text: () => '실프 사건의 소문을 들은 전설의 트레이너 레드가 말없이 몬스터볼을 꺼낸다. (피카츄 Lv.48 · 레트라 Lv.46)',
+    text: () => '보스가 된 당신에게 은빛산에서 도전장이 도착했다. 레드가 정상에서 기다리고 있다.',
     choices: () => [
-      { id: 'accept', label: '도전을 받아들인다', note: '승리 시 "레드 격파" 훈장' },
-      { id: 'later', label: '다음에 도전한다', note: '내년에 다시 등장' },
+      { id: 'accept', label: '도전을 받아들인다', note: '승리 시 레드 격파 훈장' },
+      { id: 'later', label: '본부로 돌아간다' },
     ],
-    choose(d, ev, c) {
-      if (c === 'later') { d.flags.red = { status: 'wait', retryYear: d.year + 1 }; return { lines: ['레드는 고개를 끄덕이고 눈보라 속으로 사라졌다.'] }; }
-      return { battle: { trainerKey: 'red' } };
+    choose(d, ev, choice) {
+      if (!d.ended) return { lines: ['은빛산 도전은 보스 취임 뒤에 열린다.'] };
+      if (choice === 'later') return { lines: ['정상에서 돌아왔다. 채비를 마치고 다시 도전할 수 있다.'] };
+      return { battle: { trainerKey: 'red', team: buildPromotionTeam(trainerSpec('red'), d.party) } };
     },
     afterBattle(d, ev, outcome) {
-      if (outcome === 'win') { d.flags.red = { status: 'done', retryYear: null }; d.flags.redMedal = true; return { lines: ['레드를 이겼다! "레드 격파" 훈장을 얻었다.'] }; }
+      if (!d.ended) return { lines: ['레드가 은빛산으로 돌아갔다. 보스 취임 뒤에 다시 만날 수 있다.'] };
+      if (outcome === 'win') {
+        d.flags.red = { status: 'done', retryYear: null };
+        d.flags.redMedal = true;
+        if (d.endingRecord) d.endingRecord.redMedal = true;
+        d.money += 2000;
+        return { lines: ['레드를 이겼다! 레드 격파 훈장과 2,000원을 얻었다.'] };
+      }
       d.flags.red = { status: 'wait', retryYear: d.year + 1 };
-      return { lines: ['레드는 너무 강했다… 내년에 다시 도전할 수 있다.'] };
+      return { lines: ['레드와의 재대결은 다음 해에 열립니다.'] };
     },
   },
 };
@@ -440,19 +514,20 @@ export function refreshUnlocks(draft) {
   if (s.status === 'locked' && draft.rank >= 2 && draft.donations >= 3) {
     if (reserve(draft, 'silph', draft.actNo + 1)) draft.flags.silph = { status: 'reserved', retryYear: null };
   }
-  const r = draft.flags.red;
-  if (r.status === 'locked' && draft.flags.silph.status === 'done' && draft.rank >= 4) {
-    if (reserve(draft, 'red', draft.actNo + 1)) draft.flags.red = { status: 'reserved', retryYear: null };
+  if (!draft.flags.ashMedal && draft.flags.ash !== 'wait' && draft.flags.ash !== 'reserved'
+      && (draft.flags.silph.status === 'done' || draft.rank >= 3 || (draft.flags.ash === 'invited' && draft.rank >= 2))) {
+    if (reserve(draft, 'ash', draft.actNo + 1)) draft.flags.ash = 'reserved';
   }
 }
 
 /** 새해: 재도전 연차가 된 실프·레드를 첫 활동 뒤에 등장하도록 예약 */
 export function registerRetries(draft) {
-  for (const key of ['silph', 'red']) {
-    const f = draft.flags[key];
-    if (f.status === 'wait' && f.retryYear <= draft.year) {
-      if (reserve(draft, key, draft.actNo + 1)) draft.flags[key] = { status: 'reserved', retryYear: null };
-    }
+  const silph = draft.flags.silph;
+  if (silph.status === 'wait' && silph.retryYear <= draft.year) {
+    if (reserve(draft, 'silph', draft.actNo + 1)) draft.flags.silph = { status: 'reserved', retryYear: null };
+  }
+  if (draft.flags.ash === 'wait' && draft.flags.ashRetryYear <= draft.year) {
+    if (reserve(draft, 'ash', draft.actNo + 1)) draft.flags.ash = 'reserved';
   }
 }
 

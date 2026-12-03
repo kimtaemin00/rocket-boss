@@ -43,12 +43,12 @@ export function evaluatePokemon(speciesId, level) {
 // ---------------- G. 연말 승진 판정 ----------------
 
 export const RANKS = [
-  { key: 'D', name: 'D급 조무래기', short: 'D급', required: 100, trainer: 'seniorGrunt' },
-  { key: 'C', name: 'C급 현장 대원', short: 'C급', required: 225, trainer: 'fieldLeader' },
-  { key: 'B', name: 'B급 현장 조장', short: 'B급', required: 400, trainer: 'petrel' },
-  { key: 'A', name: 'A급 지부 간부', short: 'A급', required: 750, trainer: 'archer' },
-  { key: 'S', name: 'S급 최고 간부', short: 'S급', required: 1200, trainer: 'giovanni' },
-  { key: 'BOSS', name: '로켓단 보스', short: '보스', required: null, trainer: null },
+  { key: 'D', name: 'D급 조무래기', short: 'D급', required: 100, trainer: 'seniorGrunt', wipeLoss: 30 },
+  { key: 'C', name: 'C급 현장 대원', short: 'C급', required: 225, trainer: 'fieldLeader', wipeLoss: 60 },
+  { key: 'B', name: 'B급 현장 조장', short: 'B급', required: 400, trainer: 'petrel', wipeLoss: 100 },
+  { key: 'A', name: 'A급 지부 간부', short: 'A급', required: 750, trainer: 'archer', wipeLoss: 150 },
+  { key: 'S', name: 'S급 최고 간부', short: 'S급', required: 1200, trainer: 'giovanni', wipeLoss: 220 },
+  { key: 'BOSS', name: '로켓단 보스', short: '보스', required: null, trainer: null, wipeLoss: 300 },
 ];
 export const FINAL_RANK = RANKS.length - 1;
 
